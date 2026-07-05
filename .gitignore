@@ -37,6 +37,9 @@ yarn-error.log*
 # cấu hình cá nhân của Claude Code (không chia sẻ)
 .claude/settings.local.json
 
+# template tham khảo thiết kế (không thuộc source sản phẩm)
+dockit-1.0.0/
+
 # vercel
 .vercel
 
