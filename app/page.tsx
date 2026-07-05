@@ -43,6 +43,8 @@ const IC = {
   arrow: (<><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></>),
   receipt: (<><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z" /><line x1="8" y1="8" x2="16" y2="8" /><line x1="8" y1="12" x2="16" y2="12" /></>),
   close: (<><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>),
+  eye: (<><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></>),
+  eyeOff: (<><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" /><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" /><line x1="1" y1="1" x2="23" y2="23" /></>),
 };
 
 /* ---------- Modal đăng nhập / đăng ký (logic giữ nguyên, giao diện dark) ---------- */
@@ -94,41 +96,64 @@ function AuthModal({ defaultTab, onClose }: { defaultTab: AuthTab; onClose: () =
     router.push("/dashboard");
   }
 
-  const inputCls = "w-full px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-transparent transition";
-  const labelCls = "block text-sm font-medium text-zinc-300 mb-1.5";
+  const [showPw, setShowPw] = useState(false);
+
+  const inputCls = "w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/30 hover:border-white/20 transition";
+  const labelCls = "block text-[13px] font-medium text-zinc-400 mb-1.5";
+
+  // Nút hiện/ẩn mật khẩu dùng chung cho các ô password
+  const pwToggle = (
+    <button type="button" onClick={() => setShowPw(v => !v)} tabIndex={-1}
+      aria-label={showPw ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition-colors">
+      <Icon d={showPw ? IC.eyeOff : IC.eye} size={16} />
+    </button>
+  );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="bg-zinc-900 border border-white/10 rounded-2xl shadow-2xl shadow-black/50 w-full max-w-md relative">
-        <button onClick={onClose} className="absolute top-4 right-4 text-zinc-500 hover:text-zinc-200 transition-colors" aria-label="Đóng">
-          <Icon d={IC.close} size={20} />
+    <div className="ld-auth fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+      <div className="ld-pop relative w-full max-w-md rounded-2xl overflow-hidden bg-zinc-900 border border-white/10 shadow-2xl shadow-black/60">
+        {/* quầng accent nhẹ phía sau logo — cùng ngôn ngữ với hero */}
+        <div aria-hidden className="absolute inset-x-0 top-0 h-40 bg-[radial-gradient(ellipse_60%_100%_at_50%_0%,rgba(34,211,238,0.13),transparent_70%)] pointer-events-none" />
+
+        <button onClick={onClose} className="absolute top-4 right-4 z-10 w-8 h-8 flex items-center justify-center rounded-full text-zinc-500 hover:text-white hover:bg-white/5 transition" aria-label="Đóng">
+          <Icon d={IC.close} size={17} />
         </button>
 
-        <div className="text-center pt-8 pb-2 px-8">
-          <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-xl flex items-center justify-center mx-auto mb-4 text-white">
-            <Icon d={IC.chat} size={18} />
+        <div className="relative text-center pt-9 px-8">
+          <div className="w-11 h-11 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-xl flex items-center justify-center mx-auto mb-4 text-white shadow-lg shadow-cyan-500/25">
+            <Icon d={IC.chat} size={19} />
           </div>
-          <h2 className="text-xl font-bold text-white">
-            {tab === "login" ? "Đăng nhập tài khoản" : "Tạo tài khoản miễn phí"}
+          <h2 className="text-xl font-bold text-white tracking-tight">
+            {tab === "login" ? "Chào mừng trở lại" : "Tạo tài khoản miễn phí"}
           </h2>
+          <p className="text-[13px] text-zinc-500 mt-1.5">
+            {tab === "login" ? "Đăng nhập để vào Dashboard quản trị" : "Gói Free 100 tin nhắn AI mỗi tháng, không cần thẻ"}
+          </p>
         </div>
 
-        <div className="flex mx-8 mt-4 mb-6 bg-white/5 rounded-xl p-1">
+        {/* segmented control dạng pill — thống nhất quy tắc nút = pill */}
+        <div className="relative flex mx-8 mt-6 mb-6 bg-white/[0.05] border border-white/5 rounded-full p-1">
+          <div
+            aria-hidden
+            className={`absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-full bg-white/10 border border-white/10 transition-transform duration-300 ease-[cubic-bezier(.16,1,.3,1)] ${tab === "register" ? "translate-x-full" : "translate-x-0"}`}
+            style={{ left: 4 }}
+          />
           <button
             onClick={() => { setTab("login"); setError(""); setReg({ name: "", email: "", password: "", confirm: "" }); }}
-            className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${tab === "login" ? "bg-white/10 text-white" : "text-zinc-400 hover:text-zinc-200"}`}
+            className={`relative flex-1 py-2 text-sm font-medium rounded-full transition-colors ${tab === "login" ? "text-white" : "text-zinc-500 hover:text-zinc-300"}`}
           >
             Đăng nhập
           </button>
           <button
             onClick={() => { setTab("register"); setError(""); setReg({ name: "", email: "", password: "", confirm: "" }); setLogin({ email: "", password: "" }); }}
-            className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${tab === "register" ? "bg-white/10 text-white" : "text-zinc-400 hover:text-zinc-200"}`}
+            className={`relative flex-1 py-2 text-sm font-medium rounded-full transition-colors ${tab === "register" ? "text-white" : "text-zinc-500 hover:text-zinc-300"}`}
           >
             Đăng ký
           </button>
         </div>
 
-        <div className="px-8 pb-8">
+        <div className="relative px-8 pb-8">
           {error && (
             <div className="mb-4 bg-red-500/10 border border-red-500/20 text-red-400 text-sm rounded-xl px-4 py-3">{error}</div>
           )}
@@ -166,10 +191,13 @@ function AuthModal({ defaultTab, onClose }: { defaultTab: AuthTab; onClose: () =
               </div>
               <div>
                 <label className={labelCls}>Mật khẩu</label>
-                <input type="password" required placeholder="••••••••" value={login.password}
-                  onChange={(e) => setLogin(f => ({ ...f, password: e.target.value }))}
-                  className={inputCls}
-                />
+                <div className="relative">
+                  <input type={showPw ? "text" : "password"} required placeholder="••••••••" value={login.password}
+                    onChange={(e) => setLogin(f => ({ ...f, password: e.target.value }))}
+                    className={`${inputCls} pr-11`}
+                  />
+                  {pwToggle}
+                </div>
               </div>
               <label className="flex items-center gap-2 cursor-pointer select-none">
                 <input
@@ -209,11 +237,14 @@ function AuthModal({ defaultTab, onClose }: { defaultTab: AuthTab; onClose: () =
               </div>
               <div>
                 <label htmlFor="reg-password" className={labelCls}>Mật khẩu</label>
-                <input id="reg-password" name="reg-password" type="password" required placeholder="Ít nhất 6 ký tự" value={reg.password}
-                  autoComplete="new-password"
-                  onChange={(e) => setReg(f => ({ ...f, password: e.target.value }))}
-                  className={inputCls}
-                />
+                <div className="relative">
+                  <input id="reg-password" name="reg-password" type={showPw ? "text" : "password"} required placeholder="Ít nhất 6 ký tự" value={reg.password}
+                    autoComplete="new-password"
+                    onChange={(e) => setReg(f => ({ ...f, password: e.target.value }))}
+                    className={`${inputCls} pr-11`}
+                  />
+                  {pwToggle}
+                </div>
               </div>
               <div>
                 <label htmlFor="reg-confirm" className={labelCls}>Xác nhận mật khẩu</label>
@@ -349,7 +380,20 @@ export default function Home() {
     <div className={`${beVietnam.className} min-h-[100dvh] bg-zinc-950 text-zinc-100 selection:bg-cyan-400/30`}>
       {/* Keyframes + scroll-reveal (tự tắt khi prefers-reduced-motion) */}
       <style>{`
+        /* Chrome autofill sơn nền sáng lên input — ép giữ nền tối + chữ sáng */
+        .ld-auth input:-webkit-autofill,
+        .ld-auth input:-webkit-autofill:hover,
+        .ld-auth input:-webkit-autofill:focus {
+          -webkit-box-shadow: 0 0 0 1000px #1c1c20 inset;
+          -webkit-text-fill-color: #f4f4f5;
+          caret-color: #f4f4f5;
+          border-radius: 12px;
+          transition: background-color 999999s ease-out;
+        }
         @media (prefers-reduced-motion: no-preference) {
+          @keyframes ldPop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+          .ld-auth { animation: ldPop .18s ease-out; }
+          .ld-pop { animation: ldPop .3s cubic-bezier(.16,1,.3,1); }
           @keyframes ldRise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
           .ld-load { opacity: 0; animation: ldRise .8s cubic-bezier(.16,1,.3,1) forwards; }
           .ld-msg { animation: ldRise .35s cubic-bezier(.16,1,.3,1); }
