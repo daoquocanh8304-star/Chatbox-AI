@@ -3,13 +3,23 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Be_Vietnam_Pro } from "next/font/google";
+import {
+  motion,
+  MotionConfig,
+  useScroll,
+  useTransform,
+  useSpring,
+  useMotionValue,
+  useReducedMotion,
+} from "motion/react";
 
 /* ============================================================
  * LANDING PAGE — dark theme khóa toàn trang, accent duy nhất
  * blue→cyan (giữ nhận diện xanh của sản phẩm).
  * Quy tắc bo góc: nút = pill, thẻ/panel = rounded-2xl, input = rounded-xl.
- * Motion: CSS thuần (load-in hero + scroll-reveal qua animation-timeline,
- * tự tắt theo prefers-reduced-motion) — không thêm thư viện.
+ * Motion (motion/react): word-stagger hero, scroll-reveal spring,
+ * parallax hero, vẽ đường timeline, nút magnetic — tất cả tự tắt
+ * theo prefers-reduced-motion (MotionConfig reducedMotion="user").
  * ============================================================ */
 
 const beVietnam = Be_Vietnam_Pro({
@@ -32,10 +42,8 @@ function Icon({ d, size = 18, className = "" }: { d: React.ReactNode; size?: num
   );
 }
 const IC = {
-  chat: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
   bolt: <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />,
   db: (<><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" /><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" /></>),
-  code: (<><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></>),
   store: (<><path d="M3 9l1-5h16l1 5" /><path d="M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9" /><path d="M9 22V12h6v10" /></>),
   users: (<><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></>),
   plug: (<><path d="M9 2v6" /><path d="M15 2v6" /><path d="M12 17v5" /><path d="M5 8h14l-1 7a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4L5 8z" /></>),
@@ -47,7 +55,89 @@ const IC = {
   eyeOff: (<><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" /><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" /><line x1="1" y1="1" x2="23" y2="23" /></>),
 };
 
-/* ---------- Modal đăng nhập / đăng ký (logic giữ nguyên, giao diện dark) ---------- */
+/* ---------- Logo: bong bóng hội thoại + tia AI (đồng bộ app/icon.svg) ---------- */
+function LogoMark({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
+      <defs>
+        <linearGradient id="lg-mark" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#3b82f6" />
+          <stop offset="1" stopColor="#22d3ee" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="14" fill="url(#lg-mark)" />
+      <path d="M46 38a4 4 0 0 1-4 4H27l-9 8V18a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4z"
+        fill="none" stroke="#fff" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M32 19.5l2.4 5.1 5.1 2.4-5.1 2.4-2.4 5.1-2.4-5.1-5.1-2.4 5.1-2.4z" fill="#fff" />
+    </svg>
+  );
+}
+
+function LogoWordmark({ size = 32, textCls = "text-lg" }: { size?: number; textCls?: string }) {
+  return (
+    <span className="inline-flex items-center gap-2.5">
+      <LogoMark size={size} />
+      <span className={`font-extrabold text-white tracking-tight ${textCls}`}>
+        Chat<span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">AI</span>
+      </span>
+    </span>
+  );
+}
+
+/* ---------- Thanh tiến độ cuộn (feedback vị trí đọc) ---------- */
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
+  return (
+    <motion.div
+      style={{ scaleX }}
+      className="fixed top-0 left-0 right-0 h-[2px] origin-left bg-gradient-to-r from-blue-500 to-cyan-400 z-50"
+    />
+  );
+}
+
+/* ---------- Reveal: hiện dần khi cuộn tới (spring, chạy 1 lần) ---------- */
+function Reveal({
+  children, className = "", delay = 0, y = 28,
+}: { children: React.ReactNode; className?: string; delay?: number; y?: number }) {
+  return (
+    <motion.div
+      className={className}
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2, margin: "0px 0px -60px 0px" }}
+      transition={{ duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/* ---------- Nút magnetic: hút nhẹ theo con trỏ (chỉ CTA cuối) ---------- */
+function Magnetic({ children }: { children: React.ReactNode }) {
+  const reduce = useReducedMotion();
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const sx = useSpring(x, { stiffness: 220, damping: 16, mass: 0.4 });
+  const sy = useSpring(y, { stiffness: 220, damping: 16, mass: 0.4 });
+
+  return (
+    <motion.div
+      style={reduce ? undefined : { x: sx, y: sy }}
+      onPointerMove={reduce ? undefined : (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        x.set((e.clientX - r.left - r.width / 2) * 0.22);
+        y.set((e.clientY - r.top - r.height / 2) * 0.3);
+      }}
+      onPointerLeave={reduce ? undefined : () => { x.set(0); y.set(0); }}
+      className="inline-block"
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/* ---------- Modal đăng nhập / đăng ký (logic giữ nguyên) ---------- */
 function AuthModal({ defaultTab, onClose }: { defaultTab: AuthTab; onClose: () => void }) {
   const router = useRouter();
   const [tab, setTab] = useState<AuthTab>(defaultTab);
@@ -62,6 +152,7 @@ function AuthModal({ defaultTab, onClose }: { defaultTab: AuthTab; onClose: () =
   const [rememberMe, setRememberMe] = useState(false);
   const [reg, setReg] = useState({ name: "", email: "", password: "", confirm: "" });
   const [showSuggestion, setShowSuggestion] = useState(false);
+  const [showPw, setShowPw] = useState(false);
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -96,12 +187,9 @@ function AuthModal({ defaultTab, onClose }: { defaultTab: AuthTab; onClose: () =
     router.push("/dashboard");
   }
 
-  const [showPw, setShowPw] = useState(false);
-
   const inputCls = "w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/30 hover:border-white/20 transition";
   const labelCls = "block text-[13px] font-medium text-zinc-400 mb-1.5";
 
-  // Nút hiện/ẩn mật khẩu dùng chung cho các ô password
   const pwToggle = (
     <button type="button" onClick={() => setShowPw(v => !v)} tabIndex={-1}
       aria-label={showPw ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
@@ -113,7 +201,6 @@ function AuthModal({ defaultTab, onClose }: { defaultTab: AuthTab; onClose: () =
   return (
     <div className="ld-auth fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
       <div className="ld-pop relative w-full max-w-md rounded-2xl overflow-hidden bg-zinc-900 border border-white/10 shadow-2xl shadow-black/60">
-        {/* quầng accent nhẹ phía sau logo — cùng ngôn ngữ với hero */}
         <div aria-hidden className="absolute inset-x-0 top-0 h-40 bg-[radial-gradient(ellipse_60%_100%_at_50%_0%,rgba(34,211,238,0.13),transparent_70%)] pointer-events-none" />
 
         <button onClick={onClose} className="absolute top-4 right-4 z-10 w-8 h-8 flex items-center justify-center rounded-full text-zinc-500 hover:text-white hover:bg-white/5 transition" aria-label="Đóng">
@@ -121,8 +208,8 @@ function AuthModal({ defaultTab, onClose }: { defaultTab: AuthTab; onClose: () =
         </button>
 
         <div className="relative text-center pt-9 px-8">
-          <div className="w-11 h-11 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-xl flex items-center justify-center mx-auto mb-4 text-white shadow-lg shadow-cyan-500/25">
-            <Icon d={IC.chat} size={19} />
+          <div className="mx-auto mb-4 w-fit drop-shadow-[0_8px_24px_rgba(34,211,238,0.35)]">
+            <LogoMark size={44} />
           </div>
           <h2 className="text-xl font-bold text-white tracking-tight">
             {tab === "login" ? "Chào mừng trở lại" : "Tạo tài khoản miễn phí"}
@@ -132,7 +219,6 @@ function AuthModal({ defaultTab, onClose }: { defaultTab: AuthTab; onClose: () =
           </p>
         </div>
 
-        {/* segmented control dạng pill — thống nhất quy tắc nút = pill */}
         <div className="relative flex mx-8 mt-6 mb-6 bg-white/[0.05] border border-white/5 rounded-full p-1">
           <div
             aria-hidden
@@ -267,7 +353,7 @@ function AuthModal({ defaultTab, onClose }: { defaultTab: AuthTab; onClose: () =
   );
 }
 
-/* ---------- Hero: widget chat tự diễn cảnh AI chốt đơn (preview thật của sản phẩm) ---------- */
+/* ---------- Hero: widget chat tự diễn cảnh AI chốt đơn ---------- */
 interface DemoMsg { role: "user" | "ai"; text: string }
 const DEMO_SCRIPT: DemoMsg[] = [
   { role: "user", text: "Còn tai nghe Sony WH-1000XM5 không shop?" },
@@ -277,7 +363,6 @@ const DEMO_SCRIPT: DemoMsg[] = [
 ];
 
 function ChatDemo() {
-  // shown = số tin đã hiện; typing = đang hiện 3 chấm chờ AI
   const [shown, setShown] = useState(0);
   const [typing, setTyping] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -293,7 +378,7 @@ function ChatDemo() {
     }
     function playFrom(i: number) {
       if (i >= DEMO_SCRIPT.length) {
-        later(() => { setShown(0); playFrom(0); }, 5000); // giữ 5s rồi diễn lại
+        later(() => { setShown(0); playFrom(0); }, 5000);
         return;
       }
       const isAi = DEMO_SCRIPT[i].role === "ai";
@@ -317,10 +402,8 @@ function ChatDemo() {
 
   return (
     <div className="relative">
-      {/* quầng sáng tinted accent phía sau, mờ nhẹ */}
       <div aria-hidden className="absolute -inset-8 bg-[radial-gradient(ellipse_at_center,rgba(34,211,238,0.14),transparent_65%)] blur-2xl" />
       <div className="relative bg-zinc-900/90 border border-white/10 rounded-2xl overflow-hidden shadow-2xl shadow-black/40 backdrop-blur">
-        {/* header đúng phong cách widget thật */}
         <div className="bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-3 flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white text-xs font-bold">AI</div>
           <div>
@@ -351,7 +434,6 @@ function ChatDemo() {
           )}
         </div>
       </div>
-      {/* kết quả nghiệp vụ thật: đơn hàng về Dashboard */}
       <div className={`absolute -bottom-5 right-4 flex items-center gap-2 bg-zinc-900 border border-cyan-400/30 rounded-full pl-3 pr-4 py-2 shadow-lg shadow-black/40 transition-all duration-500 ${orderDone ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}>
         <span className="text-cyan-300"><Icon d={IC.receipt} size={14} /></span>
         <span className="text-xs text-zinc-200 font-medium">Đơn DH-K4XQ2 vừa về Dashboard</span>
@@ -360,10 +442,46 @@ function ChatDemo() {
   );
 }
 
+/* ---------- Hero headline: từng chữ trồi lên theo tầng ---------- */
+const HERO_WORDS = "Trợ lý AI bán hàng ngay trên website của bạn".split(" ");
+// "bán hàng" (index 3, 4) nhấn bằng gradient accent
+const ACCENT_WORDS = new Set([3, 4]);
+
+function HeroHeadline() {
+  return (
+    <motion.h1
+      className="text-4xl md:text-5xl font-extrabold text-white leading-[1.14] tracking-tight"
+      initial="hidden"
+      animate="show"
+      variants={{ show: { transition: { staggerChildren: 0.055, delayChildren: 0.1 } } }}
+    >
+      {HERO_WORDS.map((w, i) => (
+        <span key={i} className="inline-block overflow-hidden align-top pb-1 -mb-1">
+          <motion.span
+            className={`inline-block ${ACCENT_WORDS.has(i) ? "bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent" : ""}`}
+            variants={{
+              hidden: { y: "115%" },
+              show: { y: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } },
+            }}
+          >
+            {w}&nbsp;
+          </motion.span>
+        </span>
+      ))}
+    </motion.h1>
+  );
+}
+
 /* ============================ TRANG ============================ */
 export default function Home() {
   const [authModal, setAuthModal] = useState<AuthTab | null>(null);
   const router = useRouter();
+
+  // Parallax hero: khung chat + quầng sáng trôi lệch pha khi cuộn
+  const heroRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
+  const chatY = useTransform(scrollYProgress, [0, 1], [0, 70]);
+  const auroraY = useTransform(scrollYProgress, [0, 1], [0, -80]);
 
   useEffect(() => {
     const token = localStorage.getItem("auth_token");
@@ -377,8 +495,8 @@ export default function Home() {
   const openSignup = () => setAuthModal("register");
 
   return (
-    <div className={`${beVietnam.className} min-h-[100dvh] bg-zinc-950 text-zinc-100 selection:bg-cyan-400/30`}>
-      {/* Keyframes + scroll-reveal (tự tắt khi prefers-reduced-motion) */}
+    <MotionConfig reducedMotion="user">
+    <div className={`${beVietnam.className} min-h-[100dvh] bg-zinc-950 text-zinc-100 selection:bg-cyan-400/30 overflow-x-clip`}>
       <style>{`
         /* Chrome autofill sơn nền sáng lên input — ép giữ nền tối + chữ sáng */
         .ld-auth input:-webkit-autofill,
@@ -390,32 +508,62 @@ export default function Home() {
           border-radius: 12px;
           transition: background-color 999999s ease-out;
         }
+        /* nền chấm bi mờ cho section quy trình */
+        .ld-dots {
+          background-image: radial-gradient(rgba(255,255,255,0.055) 1px, transparent 1px);
+          background-size: 26px 26px;
+          mask-image: radial-gradient(ellipse 75% 90% at 50% 40%, black, transparent);
+        }
         @media (prefers-reduced-motion: no-preference) {
           @keyframes ldPop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
           .ld-auth { animation: ldPop .18s ease-out; }
           .ld-pop { animation: ldPop .3s cubic-bezier(.16,1,.3,1); }
           @keyframes ldRise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
-          .ld-load { opacity: 0; animation: ldRise .8s cubic-bezier(.16,1,.3,1) forwards; }
           .ld-msg { animation: ldRise .35s cubic-bezier(.16,1,.3,1); }
           @keyframes ldBounce { 0%,80%,100% { transform: translateY(0); } 40% { transform: translateY(-4px); } }
           .ld-dot { animation: ldBounce 1s infinite; }
-          @supports (animation-timeline: view()) {
-            .ld-reveal { opacity: 0; animation: ldRise linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+          /* aurora: hai dải sáng trôi rất chậm sau hero */
+          @keyframes ldDriftA {
+            0%   { transform: translate(0, 0) scale(1); }
+            50%  { transform: translate(60px, 30px) scale(1.15); }
+            100% { transform: translate(0, 0) scale(1); }
+          }
+          @keyframes ldDriftB {
+            0%   { transform: translate(0, 0) scale(1.1); }
+            50%  { transform: translate(-70px, -20px) scale(1); }
+            100% { transform: translate(0, 0) scale(1.1); }
+          }
+          .ld-aurora-a { animation: ldDriftA 16s ease-in-out infinite; }
+          .ld-aurora-b { animation: ldDriftB 20s ease-in-out infinite; }
+          /* viền tia sáng chạy quanh ô bento chính */
+          @property --ld-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+          @keyframes ldSpin { to { --ld-angle: 360deg; } }
+          .ld-beam::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 1rem;
+            padding: 1px;
+            background: conic-gradient(from var(--ld-angle),
+              transparent 0deg, transparent 300deg,
+              rgba(34,211,238,.8) 335deg, rgba(59,130,246,.6) 350deg, transparent 360deg);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            animation: ldSpin 7s linear infinite;
+            pointer-events: none;
           }
         }
       `}</style>
 
+      <ScrollProgress />
       {authModal && <AuthModal defaultTab={authModal} onClose={() => setAuthModal(null)} />}
 
       {/* ---------- Nav ---------- */}
       <nav className="sticky top-0 z-40 bg-zinc-950/80 backdrop-blur border-b border-white/5">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-400 rounded-lg flex items-center justify-center text-white">
-              <Icon d={IC.chat} size={15} />
-            </div>
-            <span className="font-bold text-white text-lg tracking-tight">ChatAI</span>
-          </div>
+          <LogoWordmark size={32} />
           <div className="hidden md:flex items-center gap-8 text-sm text-zinc-400">
             <a href="#features" className="hover:text-white transition-colors">Tính năng</a>
             <a href="#how-it-works" className="hover:text-white transition-colors">Cách hoạt động</a>
@@ -432,19 +580,30 @@ export default function Home() {
         </div>
       </nav>
 
-      {/* ---------- Hero: split trái chữ / phải widget đang bán hàng ---------- */}
-      <section className="relative overflow-hidden">
-        {/* lưới nền mờ kiểu dark-tech */}
+      {/* ---------- Hero ---------- */}
+      <section ref={heroRef} className="relative overflow-hidden">
+        {/* lưới nền + aurora hai dải trôi chậm */}
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]" />
+        <motion.div aria-hidden style={{ y: auroraY }} className="absolute inset-0 pointer-events-none">
+          <div className="ld-aurora-a absolute -top-32 -left-24 w-[34rem] h-[34rem] rounded-full bg-blue-600/15 blur-3xl" />
+          <div className="ld-aurora-b absolute top-10 right-[-8rem] w-[30rem] h-[30rem] rounded-full bg-cyan-400/10 blur-3xl" />
+        </motion.div>
+
         <div className="relative max-w-6xl mx-auto px-6 pt-16 pb-24 lg:pt-24 grid lg:grid-cols-2 gap-14 items-center">
           <div>
-            <h1 className="ld-load text-4xl md:text-5xl font-extrabold text-white leading-[1.12] tracking-tight">
-              Trợ lý AI bán hàng ngay trên website của bạn
-            </h1>
-            <p className="ld-load text-lg text-zinc-400 mt-6 max-w-md leading-relaxed" style={{ animationDelay: "120ms" }}>
+            <HeroHeadline />
+            <motion.p
+              className="text-lg text-zinc-400 mt-6 max-w-md leading-relaxed"
+              initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            >
               Nhúng một dòng mã. AI tư vấn từ dữ liệu thật của cửa hàng và tự chốt đơn 24/7.
-            </p>
-            <div className="ld-load flex flex-wrap items-center gap-4 mt-9" style={{ animationDelay: "240ms" }}>
+            </motion.p>
+            <motion.div
+              className="flex flex-wrap items-center gap-4 mt-9"
+              initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            >
               <button
                 onClick={openSignup}
                 className="group bg-gradient-to-r from-blue-500 to-cyan-400 text-white pl-7 pr-6 py-3.5 rounded-full font-semibold hover:brightness-110 active:scale-[0.98] transition inline-flex items-center gap-2 shadow-lg shadow-cyan-500/15"
@@ -455,124 +614,143 @@ export default function Home() {
               <a href="#how-it-works" className="text-zinc-300 hover:text-white font-medium px-2 py-3.5 transition-colors">
                 Xem cách hoạt động
               </a>
-            </div>
+            </motion.div>
           </div>
-          <div className="ld-load" style={{ animationDelay: "200ms" }}>
+          <motion.div
+            style={{ y: chatY }}
+            initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          >
             <ChatDemo />
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* ---------- Dải số liệu (sự thật sản phẩm, không bịa) ---------- */}
-      <section className="border-y border-white/5 bg-zinc-900/40">
+      {/* ---------- Dải số liệu (sự thật sản phẩm) ---------- */}
+      <section className="border-y border-white/5 bg-zinc-900/40 relative">
+        <div aria-hidden className="absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent" />
         <div className="max-w-6xl mx-auto px-6 py-10 grid grid-cols-3 gap-6 text-center">
           {[
             { value: "1 dòng mã", label: "để nhúng vào website" },
             { value: "24/7", label: "AI trực và trả lời khách" },
             { value: "0đ", label: "bắt đầu với gói Free" },
-          ].map((s) => (
-            <div key={s.label} className="ld-reveal">
+          ].map((s, i) => (
+            <Reveal key={s.label} delay={i * 0.08}>
               <p className="text-2xl md:text-3xl font-bold text-white">{s.value}</p>
               <p className="text-zinc-500 text-sm mt-1">{s.label}</p>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
 
       {/* ---------- Tính năng: bento 6 ô ---------- */}
       <section id="features" className="max-w-6xl mx-auto px-6 py-24">
-        <div className="ld-reveal max-w-xl mb-12">
+        <Reveal className="max-w-xl mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight">Không chỉ trả lời. Bán được hàng.</h2>
           <p className="text-zinc-400 mt-3">Mọi thứ doanh nghiệp cần, trong một nền tảng, không cần lập trình.</p>
-        </div>
+        </Reveal>
 
         <div className="grid md:grid-cols-3 gap-4">
-          {/* Ô lớn: AI chốt đơn (điểm khác biệt) */}
-          <div className="ld-reveal md:col-span-2 rounded-2xl border border-cyan-400/20 bg-gradient-to-br from-blue-500/10 via-zinc-900 to-zinc-900 p-7 flex flex-col justify-between min-h-56">
-            <div className="w-10 h-10 rounded-xl bg-cyan-400/10 text-cyan-300 flex items-center justify-center mb-5"><Icon d={IC.bolt} /></div>
-            <div>
-              <h3 className="font-semibold text-white text-lg mb-2">AI tự chốt đơn hàng trong hội thoại</h3>
-              <p className="text-zinc-400 text-sm leading-relaxed max-w-lg">
-                Khách xác nhận mua, AI tạo đơn thật: ghi vào sổ đơn hàng, trừ tồn kho, lưu hồ sơ khách.
-                Giá luôn do hệ thống tính từ dữ liệu, AI không tự quyết.
-              </p>
+          {/* Ô lớn: AI chốt đơn — viền tia sáng chạy quanh */}
+          <Reveal className="md:col-span-2">
+            <div className="ld-beam relative rounded-2xl border border-cyan-400/20 bg-gradient-to-br from-blue-500/10 via-zinc-900 to-zinc-900 p-7 flex flex-col justify-between min-h-56 h-full transition-transform duration-300 hover:-translate-y-1">
+              <div className="w-10 h-10 rounded-xl bg-cyan-400/10 text-cyan-300 flex items-center justify-center mb-5"><Icon d={IC.bolt} /></div>
+              <div>
+                <h3 className="font-semibold text-white text-lg mb-2">AI tự chốt đơn hàng trong hội thoại</h3>
+                <p className="text-zinc-400 text-sm leading-relaxed max-w-lg">
+                  Khách xác nhận mua, AI tạo đơn thật: ghi vào sổ đơn hàng, trừ tồn kho, lưu hồ sơ khách.
+                  Giá luôn do hệ thống tính từ dữ liệu, AI không tự quyết.
+                </p>
+              </div>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="ld-reveal rounded-2xl border border-white/8 bg-zinc-900/60 p-7">
-            <div className="w-10 h-10 rounded-xl bg-white/5 text-zinc-300 flex items-center justify-center mb-5"><Icon d={IC.db} /></div>
-            <h3 className="font-semibold text-white mb-2">Trả lời từ dữ liệu thật</h3>
-            <p className="text-zinc-400 text-sm leading-relaxed">Sản phẩm, giá, tồn kho, chính sách đọc trực tiếp từ dữ liệu bạn nhập. Sửa ở Dashboard, bot cập nhật ngay.</p>
-          </div>
+          {[
+            { icon: IC.db, title: "Trả lời từ dữ liệu thật", desc: "Sản phẩm, giá, tồn kho, chính sách đọc trực tiếp từ dữ liệu bạn nhập. Sửa ở Dashboard, bot cập nhật ngay." },
+            { icon: IC.store, title: "Nhiều cửa hàng, một tài khoản", desc: "Mỗi cửa hàng là một chatbot riêng: dữ liệu riêng, khóa nhúng riêng, hộp hội thoại riêng." },
+            { icon: IC.users, title: "Người và AI cùng trực", desc: "Nhân viên tiếp quản hội thoại bất cứ lúc nào, khách thấy tin nhắn trong vài giây và phân biệt được người thật." },
+          ].map((f, i) => (
+            <Reveal key={f.title} delay={0.05 + i * 0.06}>
+              <div className="rounded-2xl border border-white/8 bg-zinc-900/60 p-7 h-full transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/25">
+                <div className="w-10 h-10 rounded-xl bg-white/5 text-zinc-300 flex items-center justify-center mb-5"><Icon d={f.icon} /></div>
+                <h3 className="font-semibold text-white mb-2">{f.title}</h3>
+                <p className="text-zinc-400 text-sm leading-relaxed">{f.desc}</p>
+              </div>
+            </Reveal>
+          ))}
 
-          <div className="ld-reveal rounded-2xl border border-white/8 bg-zinc-900/60 p-7">
-            <div className="w-10 h-10 rounded-xl bg-white/5 text-zinc-300 flex items-center justify-center mb-5"><Icon d={IC.store} /></div>
-            <h3 className="font-semibold text-white mb-2">Nhiều cửa hàng, một tài khoản</h3>
-            <p className="text-zinc-400 text-sm leading-relaxed">Mỗi cửa hàng là một chatbot riêng: dữ liệu riêng, khóa nhúng riêng, hộp hội thoại riêng.</p>
-          </div>
-
-          <div className="ld-reveal rounded-2xl border border-white/8 bg-zinc-900/60 p-7">
-            <div className="w-10 h-10 rounded-xl bg-white/5 text-zinc-300 flex items-center justify-center mb-5"><Icon d={IC.users} /></div>
-            <h3 className="font-semibold text-white mb-2">Người và AI cùng trực</h3>
-            <p className="text-zinc-400 text-sm leading-relaxed">Nhân viên tiếp quản hội thoại bất cứ lúc nào, khách thấy tin nhắn trong vài giây và phân biệt được người thật.</p>
-          </div>
-
-          {/* Ô rộng: API mở, nền code */}
-          <div className="ld-reveal md:col-span-2 rounded-2xl border border-white/8 bg-zinc-900 p-7 flex flex-col md:flex-row md:items-center gap-6">
-            <div className="flex-1">
-              <div className="w-10 h-10 rounded-xl bg-white/5 text-zinc-300 flex items-center justify-center mb-5"><Icon d={IC.plug} /></div>
-              <h3 className="font-semibold text-white mb-2">API mở cho hệ thống của bạn</h3>
-              <p className="text-zinc-400 text-sm leading-relaxed">Phần mềm kho tự đồng bộ sản phẩm sang, CRM tự kéo hội thoại về, bằng khóa bí mật riêng.</p>
+          {/* Ô rộng: API mở */}
+          <Reveal className="md:col-span-2" delay={0.1}>
+            <div className="rounded-2xl border border-white/8 bg-zinc-900 p-7 flex flex-col md:flex-row md:items-center gap-6 h-full transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/25">
+              <div className="flex-1">
+                <div className="w-10 h-10 rounded-xl bg-white/5 text-zinc-300 flex items-center justify-center mb-5"><Icon d={IC.plug} /></div>
+                <h3 className="font-semibold text-white mb-2">API mở cho hệ thống của bạn</h3>
+                <p className="text-zinc-400 text-sm leading-relaxed">Phần mềm kho tự đồng bộ sản phẩm sang, CRM tự kéo hội thoại về, bằng khóa bí mật riêng.</p>
+              </div>
+              <div className="bg-zinc-950 border border-white/8 rounded-xl p-4 font-mono text-[12px] leading-6 text-zinc-400 md:w-72 shrink-0">
+                <p><span className="text-cyan-300">POST</span> /api/v1/products</p>
+                <p><span className="text-cyan-300">GET</span>&nbsp; /api/v1/conversations</p>
+                <p className="text-zinc-600">Authorization: Bearer sk_...</p>
+              </div>
             </div>
-            <div className="bg-zinc-950 border border-white/8 rounded-xl p-4 font-mono text-[12px] leading-6 text-zinc-400 md:w-72 shrink-0">
-              <p><span className="text-cyan-300">POST</span> /api/v1/products</p>
-              <p><span className="text-cyan-300">GET</span>&nbsp; /api/v1/conversations</p>
-              <p className="text-zinc-600">Authorization: Bearer sk_...</p>
-            </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* ---------- Cách hoạt động: 3 bước + mã nhúng thật ---------- */}
-      <section id="how-it-works" className="border-t border-white/5 bg-zinc-900/30 py-24">
-        <div className="max-w-5xl mx-auto px-6">
-          <h2 className="ld-reveal text-3xl md:text-4xl font-bold text-white tracking-tight text-center mb-16">
-            Lên sóng trong 5 phút
-          </h2>
+      {/* ---------- Cách hoạt động: 3 bước, đường nối tự vẽ ---------- */}
+      <section id="how-it-works" className="relative border-t border-white/5 bg-zinc-900/30 py-24">
+        <div aria-hidden className="ld-dots absolute inset-0 pointer-events-none" />
+        <div className="relative max-w-5xl mx-auto px-6">
+          <Reveal>
+            <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight text-center mb-16">
+              Lên sóng trong 5 phút
+            </h2>
+          </Reveal>
 
           <div className="grid md:grid-cols-3 gap-10 relative">
-            {/* đường nối giữa các bước (desktop) */}
-            <div aria-hidden className="hidden md:block absolute top-6 left-[16%] right-[16%] h-px bg-gradient-to-r from-blue-500/40 via-cyan-400/40 to-blue-500/40" />
+            {/* đường nối tự vẽ từ trái sang khi cuộn tới (desktop) */}
+            <div aria-hidden className="hidden md:block absolute top-6 left-[16%] right-[16%] h-px overflow-hidden">
+              <motion.div
+                className="h-full bg-gradient-to-r from-blue-500/50 via-cyan-400/60 to-blue-500/50 origin-left"
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true, amount: 0.9 }}
+                transition={{ duration: 1.1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              />
+            </div>
             {[
               { n: "1", title: "Nhập dữ liệu cửa hàng", desc: "Sản phẩm, giá, chính sách, câu hỏi thường gặp. Nhập tay hoặc đồng bộ từ file Excel." },
               { n: "2", title: "Lấy mã nhúng", desc: "Hệ thống cấp sẵn một khóa công khai gắn trong một thẻ script duy nhất." },
               { n: "3", title: "Dán vào website", desc: "Dán trước thẻ đóng body. Bong bóng chat xuất hiện, AI bắt đầu phục vụ khách." },
-            ].map((s) => (
-              <div key={s.n} className="ld-reveal relative text-center md:text-left">
-                <div className="w-12 h-12 rounded-full bg-zinc-950 border border-cyan-400/40 text-cyan-300 font-bold flex items-center justify-center mx-auto md:mx-0 mb-5 relative z-10">
-                  {s.n}
+            ].map((s, i) => (
+              <Reveal key={s.n} delay={0.15 + i * 0.18}>
+                <div className="relative text-center md:text-left">
+                  <div className="w-12 h-12 rounded-full bg-zinc-950 border border-cyan-400/40 text-cyan-300 font-bold flex items-center justify-center mx-auto md:mx-0 mb-5 relative z-10 shadow-[0_0_24px_rgba(34,211,238,0.15)]">
+                    {s.n}
+                  </div>
+                  <h3 className="font-semibold text-white mb-2">{s.title}</h3>
+                  <p className="text-zinc-400 text-sm leading-relaxed">{s.desc}</p>
                 </div>
-                <h3 className="font-semibold text-white mb-2">{s.title}</h3>
-                <p className="text-zinc-400 text-sm leading-relaxed">{s.desc}</p>
-              </div>
+              </Reveal>
             ))}
           </div>
 
-          {/* mã nhúng thật của sản phẩm */}
-          <div className="ld-reveal mt-14 bg-zinc-950 border border-white/8 rounded-2xl p-5 font-mono text-[13px] text-zinc-300 overflow-x-auto">
-            <span className="text-zinc-600">{"<!-- Toàn bộ phần tích hợp -->"}</span>
-            <br />
-            <span className="text-cyan-300">{"<script"}</span> src=<span className="text-emerald-300">&quot;https://chatai.vn/widget.js&quot;</span> data-key=<span className="text-emerald-300">&quot;chatai_pk_...&quot;</span> async<span className="text-cyan-300">{"></script>"}</span>
-          </div>
+          <Reveal delay={0.2}>
+            <div className="mt-14 bg-zinc-950 border border-white/8 rounded-2xl p-5 font-mono text-[13px] text-zinc-300 overflow-x-auto">
+              <span className="text-zinc-600">{"<!-- Toàn bộ phần tích hợp -->"}</span>
+              <br />
+              <span className="text-cyan-300">{"<script"}</span> src=<span className="text-emerald-300">&quot;https://chatai.vn/widget.js&quot;</span> data-key=<span className="text-emerald-300">&quot;chatai_pk_...&quot;</span> async<span className="text-cyan-300">{"></script>"}</span>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* ---------- Bảng giá: đúng 2 gói THẬT của hệ thống ---------- */}
+      {/* ---------- Bảng giá: đúng 2 gói THẬT ---------- */}
       <section id="pricing" className="max-w-4xl mx-auto px-6 py-24">
-        <div className="ld-reveal text-center mb-14">
+        <Reveal className="text-center mb-14">
           <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight mb-3">Hai gói, minh bạch</h2>
           <p className="text-zinc-400">Tính theo tin nhắn AI mỗi cửa hàng mỗi tháng. Đổi gói bất cứ lúc nào.</p>
-        </div>
+        </Reveal>
         <div className="grid md:grid-cols-2 gap-6 items-stretch">
           {[
             {
@@ -583,72 +761,84 @@ export default function Home() {
               name: "Pro", price: "299.000đ", per: "/tháng", highlight: true,
               features: ["5.000 tin nhắn AI / cửa hàng / tháng", "Không giới hạn số cửa hàng", "Widget nhúng + quản lý hội thoại", "AI chốt đơn, quản lý đơn và khách", "Ưu tiên hỗ trợ"],
             },
-          ].map((plan) => (
-            <div
-              key={plan.name}
-              className={`ld-reveal rounded-2xl p-7 flex flex-col ${
-                plan.highlight
-                  ? "border border-transparent [background:linear-gradient(#18181b,#18181b)_padding-box,linear-gradient(135deg,#3b82f6,#22d3ee)_border-box] shadow-xl shadow-cyan-500/10"
-                  : "border border-white/8 bg-zinc-900/60"
-              }`}
-            >
-              <div className="flex items-center justify-between mb-1">
-                <p className="font-bold text-white text-lg">{plan.name}</p>
-                {plan.highlight && (
-                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-cyan-400/15 text-cyan-300">Phổ biến nhất</span>
-                )}
-              </div>
-              <div className="flex items-baseline gap-1 mb-6">
-                <span className="text-3xl font-bold text-white">{plan.price}</span>
-                <span className="text-zinc-500 text-sm">{plan.per}</span>
-              </div>
-              <ul className="space-y-3 mb-8 flex-1">
-                {plan.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 text-sm text-zinc-300">
-                    <span className="text-cyan-300 mt-0.5 shrink-0"><Icon d={IC.check} size={14} /></span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <button
-                onClick={openSignup}
-                className={`block w-full text-center py-2.5 rounded-full font-medium text-sm transition active:scale-[0.98] ${
+          ].map((plan, i) => (
+            <Reveal key={plan.name} delay={i * 0.1} className="h-full">
+              <div
+                className={`rounded-2xl p-7 flex flex-col h-full transition-transform duration-300 hover:-translate-y-1 ${
                   plan.highlight
-                    ? "bg-gradient-to-r from-blue-500 to-cyan-400 text-white hover:brightness-110"
-                    : "border border-white/15 text-zinc-200 hover:border-cyan-400/50 hover:text-white"
+                    ? "border border-transparent [background:linear-gradient(#18181b,#18181b)_padding-box,linear-gradient(135deg,#3b82f6,#22d3ee)_border-box] shadow-xl shadow-cyan-500/10"
+                    : "border border-white/8 bg-zinc-900/60"
                 }`}
               >
-                Dùng thử miễn phí
-              </button>
-            </div>
+                <div className="flex items-center justify-between mb-1">
+                  <p className="font-bold text-white text-lg">{plan.name}</p>
+                  {plan.highlight && (
+                    <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-cyan-400/15 text-cyan-300">Phổ biến nhất</span>
+                  )}
+                </div>
+                <div className="flex items-baseline gap-1 mb-6">
+                  <span className="text-3xl font-bold text-white">{plan.price}</span>
+                  <span className="text-zinc-500 text-sm">{plan.per}</span>
+                </div>
+                <ul className="space-y-3 mb-8 flex-1">
+                  {plan.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2.5 text-sm text-zinc-300">
+                      <span className="text-cyan-300 mt-0.5 shrink-0"><Icon d={IC.check} size={14} /></span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  onClick={openSignup}
+                  className={`block w-full text-center py-2.5 rounded-full font-medium text-sm transition active:scale-[0.98] ${
+                    plan.highlight
+                      ? "bg-gradient-to-r from-blue-500 to-cyan-400 text-white hover:brightness-110"
+                      : "border border-white/15 text-zinc-200 hover:border-cyan-400/50 hover:text-white"
+                  }`}
+                >
+                  Dùng thử miễn phí
+                </button>
+              </div>
+            </Reveal>
           ))}
         </div>
-        <p className="ld-reveal text-center text-zinc-600 text-xs mt-6">Hết hạn mức, bot mời khách liên hệ trực tiếp thay vì ngừng phục vụ đột ngột.</p>
+        <Reveal delay={0.15}>
+          <p className="text-center text-zinc-600 text-xs mt-6">Hết hạn mức, bot mời khách liên hệ trực tiếp thay vì ngừng phục vụ đột ngột.</p>
+        </Reveal>
       </section>
 
-      {/* ---------- CTA cuối ---------- */}
+      {/* ---------- CTA cuối: nút magnetic ---------- */}
       <section className="max-w-6xl mx-auto px-6 pb-24">
-        <div className="ld-reveal relative overflow-hidden rounded-2xl border border-white/8 bg-gradient-to-br from-blue-600/20 via-zinc-900 to-zinc-900 px-8 py-16 text-center">
-          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(34,211,238,0.12),transparent_60%)]" />
-          <div className="relative">
-            <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight mb-4">
-              Khách đang chờ trên website của bạn
-            </h2>
-            <p className="text-zinc-400 max-w-md mx-auto mb-8">Tạo tài khoản, nhập dữ liệu, dán một dòng mã. AI bắt đầu bán hàng từ hôm nay.</p>
-            <button
-              onClick={openSignup}
-              className="bg-gradient-to-r from-blue-500 to-cyan-400 text-white px-8 py-3.5 rounded-full font-semibold hover:brightness-110 active:scale-[0.98] transition shadow-lg shadow-cyan-500/15"
-            >
-              Dùng thử miễn phí
-            </button>
+        <Reveal>
+          <div className="relative overflow-hidden rounded-2xl border border-white/8 bg-gradient-to-br from-blue-600/20 via-zinc-900 to-zinc-900 px-8 py-16 text-center">
+            <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(34,211,238,0.12),transparent_60%)]" />
+            <div aria-hidden className="ld-dots absolute inset-0 opacity-60" />
+            <div className="relative">
+              <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight mb-4">
+                Khách đang chờ trên website của bạn
+              </h2>
+              <p className="text-zinc-400 max-w-md mx-auto mb-8">Tạo tài khoản, nhập dữ liệu, dán một dòng mã. AI bắt đầu bán hàng từ hôm nay.</p>
+              <Magnetic>
+                <button
+                  onClick={openSignup}
+                  className="bg-gradient-to-r from-blue-500 to-cyan-400 text-white px-8 py-3.5 rounded-full font-semibold hover:brightness-110 active:scale-[0.98] transition shadow-lg shadow-cyan-500/20"
+                >
+                  Dùng thử miễn phí
+                </button>
+              </Magnetic>
+            </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* ---------- Footer ---------- */}
-      <footer className="border-t border-white/5 py-8 text-center text-sm text-zinc-600">
-        <p>© 2026 ChatAI Platform</p>
+      <footer className="border-t border-white/5 py-10">
+        <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <LogoWordmark size={24} textCls="text-base" />
+          <p className="text-sm text-zinc-600">© 2026 ChatAI Platform</p>
+        </div>
       </footer>
     </div>
+    </MotionConfig>
   );
 }
