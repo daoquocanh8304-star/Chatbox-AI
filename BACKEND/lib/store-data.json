@@ -1,0 +1,563 @@
+{
+  "store": {
+    "name": "TechShop Vietnam",
+    "description": "Cửa hàng điện tử uy tín - Chuyên laptop, điện thoại, phụ kiện công nghệ",
+    "hotline": "1800-9999",
+    "email": "support@techshop.vn",
+    "address": "123 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh",
+    "working_hours": "8:00 - 21:00, Thứ 2 - Chủ nhật"
+  },
+  "products": [
+    {
+      "id": "LP001",
+      "name": "Laptop ASUS VivoBook 15",
+      "category": "Laptop",
+      "price": 12990000,
+      "original_price": 15990000,
+      "discount": "19%",
+      "specs": {
+        "cpu": "Intel Core i5-1235U",
+        "ram": "8GB DDR4",
+        "storage": "512GB SSD NVMe",
+        "display": "15.6 inch Full HD IPS",
+        "battery": "50Wh, lên đến 8 giờ",
+        "os": "Windows 11 Home"
+      },
+      "description": "Laptop mỏng nhẹ phù hợp học tập và văn phòng. Hiệu năng ổn định cho công việc hàng ngày.",
+      "stock": 15,
+      "warranty": "12 tháng tại hãng",
+      "tags": ["laptop", "asus", "vivobook", "học sinh", "văn phòng"]
+    },
+    {
+      "id": "LP002",
+      "name": "Laptop Apple MacBook Air M2",
+      "category": "Laptop",
+      "price": 28990000,
+      "original_price": 32990000,
+      "discount": "12%",
+      "specs": {
+        "cpu": "Apple M2 8-core",
+        "ram": "8GB Unified Memory",
+        "storage": "256GB SSD",
+        "display": "13.6 inch Liquid Retina",
+        "battery": "52.6Wh, lên đến 18 giờ",
+        "os": "macOS Ventura"
+      },
+      "description": "Laptop siêu mỏng nhẹ, hiệu năng vượt trội, thời lượng pin ấn tượng nhờ chip M2.",
+      "stock": 8,
+      "warranty": "12 tháng tại Apple",
+      "tags": ["laptop", "apple", "macbook", "m2", "cao cấp"]
+    },
+    {
+      "id": "LP003",
+      "name": "Laptop Dell Gaming G15",
+      "category": "Laptop Gaming",
+      "price": 22990000,
+      "original_price": 27990000,
+      "discount": "18%",
+      "specs": {
+        "cpu": "Intel Core i7-12700H",
+        "ram": "16GB DDR5",
+        "storage": "512GB SSD NVMe",
+        "display": "15.6 inch FHD 165Hz",
+        "gpu": "NVIDIA RTX 3060 6GB",
+        "battery": "86Wh",
+        "os": "Windows 11 Home"
+      },
+      "description": "Laptop gaming mạnh mẽ với RTX 3060, màn hình 165Hz cho trải nghiệm chơi game đỉnh cao.",
+      "stock": 5,
+      "warranty": "12 tháng tại Dell",
+      "tags": ["laptop", "dell", "gaming", "g15", "rtx3060"]
+    },
+    {
+      "id": "DT001",
+      "name": "iPhone 15 Pro Max 256GB",
+      "category": "Điện thoại",
+      "price": 31990000,
+      "original_price": 34990000,
+      "discount": "9%",
+      "specs": {
+        "chip": "Apple A17 Pro",
+        "ram": "8GB",
+        "storage": "256GB",
+        "display": "6.7 inch Super Retina XDR ProMotion 120Hz",
+        "camera": "48MP + 12MP + 12MP",
+        "battery": "4422mAh",
+        "os": "iOS 17"
+      },
+      "description": "Flagship iPhone với chip A17 Pro mạnh nhất, camera titanium chuyên nghiệp.",
+      "stock": 12,
+      "warranty": "12 tháng tại Apple",
+      "colors": ["Titan Tự nhiên", "Titan Xanh", "Titan Trắng", "Titan Đen"],
+      "tags": ["iphone", "apple", "flagship", "pro max"]
+    },
+    {
+      "id": "DT002",
+      "name": "Samsung Galaxy S24 Ultra 256GB",
+      "category": "Điện thoại",
+      "price": 29990000,
+      "original_price": 33990000,
+      "discount": "12%",
+      "specs": {
+        "chip": "Snapdragon 8 Gen 3",
+        "ram": "12GB",
+        "storage": "256GB",
+        "display": "6.8 inch Dynamic AMOLED 2X 120Hz",
+        "camera": "200MP + 50MP + 10MP + 12MP",
+        "battery": "5000mAh",
+        "os": "Android 14, One UI 6.1"
+      },
+      "description": "Smartphone Android cao cấp nhất với bút S-Pen tích hợp và camera 200MP đỉnh cao.",
+      "stock": 9,
+      "warranty": "12 tháng tại Samsung",
+      "colors": ["Titanium Gray", "Titanium Violet", "Titanium Yellow"],
+      "tags": ["samsung", "galaxy", "s24", "ultra", "s-pen"]
+    },
+    {
+      "id": "DT003",
+      "name": "Xiaomi Redmi Note 13 Pro 256GB",
+      "category": "Điện thoại",
+      "price": 7490000,
+      "original_price": 9490000,
+      "discount": "21%",
+      "specs": {
+        "chip": "Snapdragon 7s Gen 2",
+        "ram": "8GB",
+        "storage": "256GB",
+        "display": "6.67 inch AMOLED 120Hz",
+        "camera": "200MP + 8MP + 2MP",
+        "battery": "5100mAh",
+        "os": "Android 13, MIUI 14"
+      },
+      "description": "Điện thoại tầm trung giá tốt với camera 200MP và pin khủng 5100mAh.",
+      "stock": 20,
+      "warranty": "18 tháng tại Xiaomi",
+      "colors": ["Đen", "Trắng", "Tím"],
+      "tags": ["xiaomi", "redmi", "tầm trung", "giá tốt"]
+    },
+    {
+      "id": "PK001",
+      "name": "Tai nghe Sony WH-1000XM5",
+      "category": "Phụ kiện",
+      "price": 7990000,
+      "original_price": 9990000,
+      "discount": "20%",
+      "specs": {
+        "type": "Over-ear, Wireless",
+        "noise_cancelling": "Chống ồn chủ động (ANC)",
+        "battery": "30 giờ (ANC bật)",
+        "connectivity": "Bluetooth 5.2",
+        "driver": "30mm"
+      },
+      "description": "Tai nghe chống ồn hàng đầu thế giới, âm thanh Hi-Res, kết nối đa thiết bị.",
+      "stock": 7,
+      "warranty": "12 tháng",
+      "tags": ["tai nghe", "sony", "chống ồn", "wh1000xm5"]
+    },
+    {
+      "id": "PK002",
+      "name": "Chuột Logitech MX Master 3S",
+      "category": "Phụ kiện",
+      "price": 2290000,
+      "original_price": 2790000,
+      "discount": "18%",
+      "specs": {
+        "dpi": "200-8000 DPI",
+        "buttons": "7 nút tùy chỉnh",
+        "connectivity": "Bluetooth, USB Nano",
+        "battery": "70 ngày (sạc đầy)",
+        "scroll": "MagSpeed Electromagnetic"
+      },
+      "description": "Chuột cao cấp cho dân chuyên nghiệp, cuộn siêu êm, chính xác tuyệt đối.",
+      "stock": 18,
+      "warranty": "24 tháng",
+      "tags": ["chuột", "logitech", "mx master", "văn phòng"]
+    },
+    {
+      "id": "LP004",
+      "name": "Laptop HP Pavilion 15 i5",
+      "category": "Laptop",
+      "price": 14490000,
+      "original_price": 17490000,
+      "discount": "17%",
+      "specs": {
+        "cpu": "Intel Core i5-1335U",
+        "ram": "16GB DDR4",
+        "storage": "512GB SSD NVMe",
+        "display": "15.6 inch Full HD IPS 144Hz",
+        "battery": "70Wh, lên đến 9 giờ",
+        "os": "Windows 11 Home"
+      },
+      "description": "Laptop văn phòng hiệu năng cao, màn hình 144Hz mượt mà, RAM 16GB đa nhiệm tốt.",
+      "stock": 12,
+      "warranty": "12 tháng tại HP",
+      "tags": ["laptop", "hp", "pavilion", "văn phòng", "học sinh"]
+    },
+    {
+      "id": "LP005",
+      "name": "Laptop Lenovo ThinkPad E14 Gen 5",
+      "category": "Laptop",
+      "price": 18990000,
+      "original_price": 22990000,
+      "discount": "17%",
+      "specs": {
+        "cpu": "AMD Ryzen 7 7730U",
+        "ram": "16GB DDR4",
+        "storage": "512GB SSD NVMe",
+        "display": "14 inch Full HD IPS",
+        "battery": "57Wh, lên đến 10 giờ",
+        "os": "Windows 11 Pro"
+      },
+      "description": "Laptop doanh nhân bền bỉ, bàn phím thoải mái, bảo mật vân tay và IR camera.",
+      "stock": 6,
+      "warranty": "12 tháng tại Lenovo",
+      "tags": ["laptop", "lenovo", "thinkpad", "doanh nhân", "bền"]
+    },
+    {
+      "id": "LP006",
+      "name": "Laptop Acer Nitro 5 RTX 4060",
+      "category": "Laptop Gaming",
+      "price": 26490000,
+      "original_price": 31490000,
+      "discount": "16%",
+      "specs": {
+        "cpu": "Intel Core i7-13620H",
+        "ram": "16GB DDR5",
+        "storage": "512GB SSD NVMe",
+        "display": "15.6 inch FHD 165Hz",
+        "gpu": "NVIDIA RTX 4060 8GB",
+        "battery": "90Wh",
+        "os": "Windows 11 Home"
+      },
+      "description": "Laptop gaming RTX 4060 mạnh mẽ, màn hình 165Hz, tản nhiệt tốt cho các game AAA.",
+      "stock": 4,
+      "warranty": "12 tháng tại Acer",
+      "tags": ["laptop", "acer", "nitro", "gaming", "rtx4060"]
+    },
+    {
+      "id": "LP007",
+      "name": "Laptop Apple MacBook Pro M3 14 inch",
+      "category": "Laptop",
+      "price": 42990000,
+      "original_price": 47990000,
+      "discount": "10%",
+      "specs": {
+        "cpu": "Apple M3 8-core CPU, 10-core GPU",
+        "ram": "8GB Unified Memory",
+        "storage": "512GB SSD",
+        "display": "14.2 inch Liquid Retina XDR ProMotion 120Hz",
+        "battery": "70Wh, lên đến 17 giờ",
+        "os": "macOS Sonoma"
+      },
+      "description": "MacBook Pro chip M3 mạnh nhất cho dân sáng tạo, màn hình XDR tuyệt đẹp, pin cực bền.",
+      "stock": 5,
+      "warranty": "12 tháng tại Apple",
+      "tags": ["laptop", "apple", "macbook pro", "m3", "cao cấp", "sáng tạo"]
+    },
+    {
+      "id": "LP008",
+      "name": "Laptop MSI Thin GF63 RTX 4050",
+      "category": "Laptop Gaming",
+      "price": 19990000,
+      "original_price": 24490000,
+      "discount": "18%",
+      "specs": {
+        "cpu": "Intel Core i5-12450H",
+        "ram": "8GB DDR4",
+        "storage": "512GB SSD NVMe",
+        "display": "15.6 inch FHD 144Hz",
+        "gpu": "NVIDIA RTX 4050 6GB",
+        "battery": "52.4Wh",
+        "os": "Windows 11 Home"
+      },
+      "description": "Laptop gaming mỏng nhẹ, RTX 4050 đủ sức chơi hầu hết game hiện tại, giá hợp lý.",
+      "stock": 8,
+      "warranty": "12 tháng tại MSI",
+      "tags": ["laptop", "msi", "gaming", "rtx4050", "mỏng nhẹ"]
+    },
+    {
+      "id": "DT004",
+      "name": "iPhone 15 128GB",
+      "category": "Điện thoại",
+      "price": 22990000,
+      "original_price": 25990000,
+      "discount": "12%",
+      "specs": {
+        "chip": "Apple A16 Bionic",
+        "ram": "6GB",
+        "storage": "128GB",
+        "display": "6.1 inch Super Retina XDR 60Hz",
+        "camera": "48MP + 12MP",
+        "battery": "3349mAh",
+        "os": "iOS 17"
+      },
+      "description": "iPhone 15 tiêu chuẩn với cổng USB-C, camera 48MP cải tiến, thiết kế nhôm sang trọng.",
+      "stock": 15,
+      "warranty": "12 tháng tại Apple",
+      "colors": ["Đen", "Trắng", "Hồng", "Vàng", "Xanh"],
+      "tags": ["iphone", "apple", "iphone15", "usb-c"]
+    },
+    {
+      "id": "DT005",
+      "name": "Samsung Galaxy A55 5G 256GB",
+      "category": "Điện thoại",
+      "price": 9490000,
+      "original_price": 11490000,
+      "discount": "17%",
+      "specs": {
+        "chip": "Exynos 1480",
+        "ram": "8GB",
+        "storage": "256GB",
+        "display": "6.6 inch Super AMOLED 120Hz",
+        "camera": "50MP + 12MP + 5MP",
+        "battery": "5000mAh",
+        "os": "Android 14, One UI 6.1"
+      },
+      "description": "Điện thoại tầm trung cao cấp, màn hình AMOLED sáng đẹp, camera chất lượng tốt.",
+      "stock": 18,
+      "warranty": "12 tháng tại Samsung",
+      "colors": ["Xanh Navy", "Vàng Nhạt", "Trắng"],
+      "tags": ["samsung", "galaxy", "a55", "5g", "tầm trung"]
+    },
+    {
+      "id": "DT006",
+      "name": "OPPO Reno12 Pro 256GB",
+      "category": "Điện thoại",
+      "price": 12490000,
+      "original_price": 14990000,
+      "discount": "17%",
+      "specs": {
+        "chip": "MediaTek Dimensity 7300-Energy",
+        "ram": "12GB",
+        "storage": "256GB",
+        "display": "6.7 inch AMOLED 120Hz",
+        "camera": "50MP + 8MP + 50MP (tele)",
+        "battery": "5000mAh, sạc 80W",
+        "os": "Android 14, ColorOS 14"
+      },
+      "description": "Điện thoại thiết kế thời trang, camera AI ấn tượng, sạc nhanh 80W tiện lợi.",
+      "stock": 11,
+      "warranty": "12 tháng tại OPPO",
+      "colors": ["Đen Bóng", "Xanh Ngọc", "Vàng Hồng"],
+      "tags": ["oppo", "reno12", "camera", "sạc nhanh"]
+    },
+    {
+      "id": "DT007",
+      "name": "Xiaomi 14T Pro 256GB",
+      "category": "Điện thoại",
+      "price": 16990000,
+      "original_price": 19990000,
+      "discount": "15%",
+      "specs": {
+        "chip": "MediaTek Dimensity 9300+",
+        "ram": "12GB",
+        "storage": "256GB",
+        "display": "6.67 inch AMOLED 144Hz",
+        "camera": "50MP Leica + 50MP + 12MP",
+        "battery": "5000mAh, sạc 90W",
+        "os": "Android 14, HyperOS"
+      },
+      "description": "Flagship Xiaomi hợp tác Leica, camera chuyên nghiệp, màn hình 144Hz cực mượt.",
+      "stock": 9,
+      "warranty": "18 tháng tại Xiaomi",
+      "colors": ["Đen", "Titan Bạc", "Xanh Sa Mạc"],
+      "tags": ["xiaomi", "14t pro", "leica", "flagship", "144hz"]
+    },
+    {
+      "id": "DT008",
+      "name": "Samsung Galaxy Z Flip6 256GB",
+      "category": "Điện thoại",
+      "price": 23990000,
+      "original_price": 27990000,
+      "discount": "14%",
+      "specs": {
+        "chip": "Snapdragon 8 Gen 3",
+        "ram": "12GB",
+        "storage": "256GB",
+        "display": "6.7 inch Dynamic AMOLED Foldable 120Hz + màn hình phụ 3.4 inch",
+        "camera": "50MP + 12MP",
+        "battery": "4000mAh, sạc 25W",
+        "os": "Android 14, One UI 6.1"
+      },
+      "description": "Điện thoại gập clamshell sang trọng, thiết kế độc đáo, tích hợp AI thông minh.",
+      "stock": 6,
+      "warranty": "12 tháng tại Samsung",
+      "colors": ["Bạc", "Vàng", "Xanh Mint", "Xám"],
+      "tags": ["samsung", "galaxy z flip", "gập", "foldable", "cao cấp"]
+    },
+    {
+      "id": "PK003",
+      "name": "Bàn phím cơ Keychron K2 Pro",
+      "category": "Phụ kiện",
+      "price": 2690000,
+      "original_price": 3190000,
+      "discount": "16%",
+      "specs": {
+        "layout": "75% (84 phím)",
+        "switch": "Gateron G Pro Red / Brown / Blue",
+        "connectivity": "Bluetooth 5.1, USB-C",
+        "backlight": "RGB",
+        "battery": "4000mAh (Bluetooth mode)"
+      },
+      "description": "Bàn phím cơ không dây layout 75%, switch Gateron mượt, RGB đẹp, hot-swap dễ thay switch.",
+      "stock": 14,
+      "warranty": "12 tháng",
+      "tags": ["bàn phím", "cơ", "keychron", "rgb", "không dây"]
+    },
+    {
+      "id": "PK004",
+      "name": "Màn hình LG 27UP85NP-W 4K IPS 27 inch",
+      "category": "Phụ kiện",
+      "price": 9490000,
+      "original_price": 11990000,
+      "discount": "21%",
+      "specs": {
+        "size": "27 inch",
+        "resolution": "3840x2160 (4K UHD)",
+        "panel": "IPS",
+        "refresh_rate": "60Hz",
+        "ports": "USB-C 90W, HDMI 2.0, DisplayPort 1.4",
+        "brightness": "400 nits"
+      },
+      "description": "Màn hình 4K IPS màu sắc chuẩn, USB-C sạc laptop, phù hợp thiết kế đồ họa và làm việc.",
+      "stock": 7,
+      "warranty": "24 tháng",
+      "tags": ["màn hình", "lg", "4k", "ips", "usb-c", "đồ họa"]
+    },
+    {
+      "id": "PK005",
+      "name": "Sạc dự phòng Anker 737 24000mAh",
+      "category": "Phụ kiện",
+      "price": 1890000,
+      "original_price": 2390000,
+      "discount": "21%",
+      "specs": {
+        "capacity": "24000mAh",
+        "output": "USB-C 140W, USB-A 18W",
+        "input": "USB-C 100W",
+        "ports": "2x USB-C, 1x USB-A",
+        "display": "Màn hình LED hiển thị %"
+      },
+      "description": "Pin dự phòng dung lượng lớn, sạc nhanh 140W, sạc được cả laptop qua USB-C.",
+      "stock": 22,
+      "warranty": "18 tháng",
+      "tags": ["sạc dự phòng", "anker", "powerbank", "sạc nhanh", "140w"]
+    },
+    {
+      "id": "PK006",
+      "name": "Tai nghe Apple AirPods Pro 2",
+      "category": "Phụ kiện",
+      "price": 6490000,
+      "original_price": 7490000,
+      "discount": "13%",
+      "specs": {
+        "type": "In-ear, True Wireless",
+        "chip": "Apple H2",
+        "noise_cancelling": "Chống ồn chủ động (ANC) + Transparency mode",
+        "battery": "6 giờ (30 giờ với hộp sạc)",
+        "connectivity": "Bluetooth 5.3",
+        "charging": "MagSafe, Lightning, USB-C"
+      },
+      "description": "Tai nghe true wireless cao cấp nhất của Apple, ANC vượt trội, âm thanh không gian Spatial Audio.",
+      "stock": 10,
+      "warranty": "12 tháng tại Apple",
+      "tags": ["tai nghe", "apple", "airpods pro", "anc", "không dây"]
+    },
+    {
+      "id": "PK007",
+      "name": "Hub USB-C Baseus 11-in-1",
+      "category": "Phụ kiện",
+      "price": 890000,
+      "original_price": 1190000,
+      "discount": "25%",
+      "specs": {
+        "ports": "4K HDMI, VGA, 3x USB-A 3.0, USB-C 100W PD, SD/TF card, 3.5mm audio, RJ45 LAN",
+        "total_ports": "11 cổng",
+        "compatibility": "MacBook, laptop USB-C",
+        "cable_length": "20cm"
+      },
+      "description": "Hub đa năng 11 cổng, hỗ trợ xuất hình 4K, sạc pass-through 100W, đọc thẻ nhớ, mạng LAN.",
+      "stock": 25,
+      "warranty": "12 tháng",
+      "tags": ["hub", "usb-c", "baseus", "đa năng", "macbook"]
+    }
+  ],
+  "policies": {
+    "return": {
+      "title": "Chính sách đổi trả",
+      "content": "Khách hàng được đổi trả hàng trong vòng 7 ngày kể từ ngày mua nếu sản phẩm còn nguyên vẹn, đầy đủ phụ kiện. Sản phẩm lỗi do nhà sản xuất được đổi mới trong 30 ngày đầu tiên.",
+      "conditions": [
+        "Sản phẩm còn nguyên tem, hộp, phụ kiện đầy đủ",
+        "Không có dấu hiệu hư hỏng do người dùng",
+        "Có hóa đơn mua hàng",
+        "Trong thời hạn 7 ngày kể từ ngày mua"
+      ]
+    },
+    "warranty": {
+      "title": "Chính sách bảo hành",
+      "content": "Tất cả sản phẩm đều được bảo hành theo tiêu chuẩn nhà sản xuất. TechShop hỗ trợ bảo hành tại cửa hàng, không cần mang đến trung tâm bảo hành.",
+      "details": [
+        "Laptop: 12-24 tháng tùy hãng",
+        "Điện thoại: 12-18 tháng tùy hãng",
+        "Phụ kiện: 6-24 tháng tùy sản phẩm"
+      ]
+    },
+    "shipping": {
+      "title": "Chính sách vận chuyển",
+      "content": "Giao hàng toàn quốc. Miễn phí giao hàng cho đơn từ 500.000đ.",
+      "details": {
+        "free_shipping_min": 500000,
+        "tp_hcm": "Giao trong 2-4 giờ (nội thành TP.HCM)",
+        "nationwide": "2-5 ngày làm việc",
+        "express": "Hỏa tốc trong 1 giờ (nội thành, phí 30.000đ)"
+      }
+    },
+    "payment": {
+      "title": "Phương thức thanh toán",
+      "methods": [
+        "Tiền mặt tại cửa hàng",
+        "Chuyển khoản ngân hàng",
+        "Thẻ tín dụng/ghi nợ (Visa, Mastercard, JCB)",
+        "Ví điện tử (MoMo, ZaloPay, VNPay)",
+        "Trả góp 0% lãi suất qua thẻ tín dụng (6-12 tháng)"
+      ]
+    },
+    "installment": {
+      "title": "Chính sách trả góp",
+      "content": "Hỗ trợ trả góp 0% lãi suất qua thẻ tín dụng các ngân hàng liên kết.",
+      "banks": ["Vietcombank", "Techcombank", "VPBank", "BIDV", "ACB", "Sacombank"],
+      "terms": ["3 tháng", "6 tháng", "12 tháng"],
+      "min_amount": 3000000
+    }
+  },
+  "promotions": [
+    {
+      "code": "NEWCUSTOMER",
+      "discount": "5%",
+      "description": "Giảm 5% cho khách hàng mua lần đầu",
+      "min_order": 2000000,
+      "expiry": "31/12/2026"
+    },
+    {
+      "code": "STUDENT2026",
+      "discount": "8%",
+      "description": "Giảm 8% cho học sinh, sinh viên (xuất trình thẻ sinh viên)",
+      "min_order": 5000000,
+      "expiry": "31/12/2026"
+    }
+  ],
+  "faq": [
+    {
+      "question": "Làm thế nào để kiểm tra hàng chính hãng?",
+      "answer": "Tất cả sản phẩm tại TechShop đều có tem chính hãng, hóa đơn VAT. Khách có thể kiểm tra IMEI/Serial number trực tiếp trên website của hãng."
+    },
+    {
+      "question": "Có thể đặt hàng trực tuyến không?",
+      "answer": "Có, khách hàng có thể đặt hàng qua website, gọi hotline 1800-9999, hoặc nhắn tin qua Zalo/Facebook của cửa hàng."
+    },
+    {
+      "question": "Thời gian giao hàng là bao lâu?",
+      "answer": "Nội thành TP.HCM: 2-4 giờ. Toàn quốc: 2-5 ngày làm việc. Có dịch vụ hỏa tốc trong 1 giờ với phụ phí 30.000đ."
+    }
+  ]
+}

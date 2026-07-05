@@ -16,6 +16,7 @@
 # next.js
 /.next/
 /out/
+WEB-DEMO/.next/
 
 # production
 /build
@@ -32,6 +33,9 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+
+# cấu hình cá nhân của Claude Code (không chia sẻ)
+.claude/settings.local.json
 
 # vercel
 .vercel
