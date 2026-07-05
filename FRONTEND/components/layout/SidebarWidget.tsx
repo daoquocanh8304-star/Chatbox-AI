@@ -8,10 +8,10 @@ export default function SidebarWidget() {
         Nâng cấp gói Pro
       </h3>
       <p className="mb-4 text-gray-500 text-theme-sm dark:text-gray-400">
-        Mở khóa toàn bộ tính năng AI và không giới hạn hội thoại.
+        Nâng hạn mức lên 5.000 tin nhắn AI mỗi cửa hàng mỗi tháng.
       </p>
       <Link
-        href="/dashboard/api-keys"
+        href="/dashboard/goi-dich-vu"
         className="flex items-center justify-center p-3 font-medium text-white rounded-lg bg-brand-500 text-theme-sm hover:bg-brand-600"
       >
         Nâng cấp ngay

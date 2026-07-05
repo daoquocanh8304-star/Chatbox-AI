@@ -78,6 +78,20 @@ export default function NhanVienAI() {
     loadConfig();
   }, [loadConfig]);
 
+  // Khóa nhúng công khai (pk_) của cửa hàng — để tab "Nhúng" hiện mã đã gắn sẵn key thật
+  const [widgetKey, setWidgetKey] = useState<string | null>(null);
+  useEffect(() => {
+    if (!selectedShopId) return;
+    setWidgetKey(null);
+    const token = getToken();
+    fetch(`/api/widget-key?shop=${selectedShopId}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setWidgetKey(d?.key_full ?? null))
+      .catch(() => {});
+  }, [selectedShopId]);
+
   // Tải số liệu thật cho tab "Thống số"
   useEffect(() => {
     if (topTab !== "Thống số" || !selectedShopId) return;
@@ -175,7 +189,7 @@ export default function NhanVienAI() {
     () => window.location.origin,
     () => "https://ten-mien-cua-ban.com"
   );
-  const embedCode = `<script src="${origin}/widget.js" data-key="YOUR_API_KEY" async></script>`;
+  const embedCode = `<script src="${origin}/widget.js" data-key="${widgetKey ?? "chatai_pk_..."}" async></script>`;
 
   function copyEmbed() {
     navigator.clipboard.writeText(embedCode);
@@ -401,13 +415,23 @@ export default function NhanVienAI() {
               </button>
             </div>
 
-            <div className="mt-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
-              <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-                ⚠️ Thay <code className="bg-amber-100 dark:bg-amber-900/40 px-1 rounded">YOUR_API_KEY</code> bằng API key thật của bạn. Sang trang{" "}
-                <Link href="/dashboard/api-keys" className="font-semibold underline hover:text-amber-900 dark:hover:text-amber-200">API Keys</Link>{" "}
-                để tạo key và lấy mã nhúng đã gắn sẵn key (bấm <strong>&quot;Mã nhúng&quot;</strong>).
-              </p>
-            </div>
+            {widgetKey ? (
+              <div className="mt-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4">
+                <p className="text-xs text-green-800 dark:text-green-300 leading-relaxed">
+                  ✅ Mã trên đã gắn sẵn <strong>khóa nhúng công khai</strong> (<code className="bg-green-100 dark:bg-green-900/40 px-1 rounded">chatai_pk_</code>) của cửa hàng này — copy là dùng được ngay.
+                  Quản lý khóa tại trang{" "}
+                  <Link href="/dashboard/api-keys" className="font-semibold underline hover:text-green-900 dark:hover:text-green-200">API Keys</Link>.
+                </p>
+              </div>
+            ) : (
+              <div className="mt-4 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4">
+                <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
+                  ⏳ Đang tải khóa nhúng của cửa hàng... Nếu không hiện, sang trang{" "}
+                  <Link href="/dashboard/api-keys" className="font-semibold underline hover:text-amber-900 dark:hover:text-amber-200">API Keys</Link>{" "}
+                  để lấy mã nhúng.
+                </p>
+              </div>
+            )}
 
             <div className="mt-6 grid grid-cols-3 gap-3">
               {["WordPress", "Shopify", "HTML thuần"].map((p) => (
