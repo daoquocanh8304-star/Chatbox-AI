@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(sed -i.bak 's|\"@/lib/supabase\"|\"@/BACKEND/lib/supabase\"|g' BACKEND/services/users-db.ts)",
+      "Bash(sed -i.bak 's|\"@/lib/store-data.json\"|\"@/BACKEND/lib/store-data.json\"|g' BACKEND/services/chat.ts)",
+      "Bash(sed -i.bak -e 's|\"@/API/auth/auth\"|\"@/BACKEND/services/auth\"|g' -e 's|\"@/API/auth/users-db\"|\"@/BACKEND/services/users-db\"|g' -e 's|\"@/lib/supabase\"|\"@/BACKEND/lib/supabase\"|g' app/api/api-keys/route.ts app/api/api-keys/[id]/route.ts app/api/auth/login/route.ts app/api/auth/register/route.ts app/api/auth/me/route.ts)",
+      "Bash(sed -i.bak 's|\"@/API/chat/chat\"|\"@/BACKEND/services/chat\"|g' app/api/chat/route.ts)",
+      "Bash(sed -i.bak -e 's|\"@/context/SidebarContext\"|\"@/FRONTEND/context/SidebarContext\"|g' -e 's|\"@/components/layout/AppSidebar\"|\"@/FRONTEND/components/layout/AppSidebar\"|g' -e 's|\"@/components/layout/AppHeader\"|\"@/FRONTEND/components/layout/AppHeader\"|g' -e 's|\"@/components/layout/Backdrop\"|\"@/FRONTEND/components/layout/Backdrop\"|g' -e 's|\"@/components/layout/DashboardContent\"|\"@/FRONTEND/components/layout/DashboardContent\"|g' app/dashboard/layout.tsx)",
+      "Bash(sed -i.bak 's|\"@/lib/use-current-user\"|\"@/FRONTEND/hooks/use-current-user\"|g' app/dashboard/page.tsx)",
+      "Bash(sed -i.bak 's|\"@/components/ChatWidget\"|\"@/WEB-DEMO/ChatWidget\"|g' app/demo/layout.tsx)",
+      "Bash(sed -i.bak 's|\"@/context/ThemeContext\"|\"@/FRONTEND/context/ThemeContext\"|g' app/layout.tsx)",
+      "Bash(sed -i.bak 's|\"@/context/ThemeContext\"|\"@/FRONTEND/context/ThemeContext\"|g' FRONTEND/components/common/ThemeToggleButton.tsx)",
+      "Bash(sed -i.bak -e 's|\"@/components/ui/dropdown/Dropdown\"|\"@/FRONTEND/components/ui/dropdown/Dropdown\"|g' -e 's|\"@/components/ui/dropdown/DropdownItem\"|\"@/FRONTEND/components/ui/dropdown/DropdownItem\"|g' FRONTEND/components/header/NotificationDropdown.tsx FRONTEND/components/header/UserDropdown.tsx)",
+      "Bash(sed -i.bak 's|\"@/lib/use-current-user\"|\"@/FRONTEND/hooks/use-current-user\"|g' FRONTEND/components/header/UserDropdown.tsx)",
+      "Bash(sed -i.bak -e 's|\"@/components/common/ThemeToggleButton\"|\"@/FRONTEND/components/common/ThemeToggleButton\"|g' -e 's|\"@/components/header/NotificationDropdown\"|\"@/FRONTEND/components/header/NotificationDropdown\"|g' -e 's|\"@/components/header/UserDropdown\"|\"@/FRONTEND/components/header/UserDropdown\"|g' -e 's|\"@/context/SidebarContext\"|\"@/FRONTEND/context/SidebarContext\"|g' FRONTEND/components/layout/AppHeader.tsx)",
+      "Bash(sed -i.bak -e 's|\"@/context/SidebarContext\"|\"@/FRONTEND/context/SidebarContext\"|g' -e 's|\"@/icons/index\"|\"@/FRONTEND/icons/index\"|g' FRONTEND/components/layout/AppSidebar.tsx)",
+      "Bash(mkdir -p \"c:/Chatbox AI - chuyên đề/Chatbox-AI/app/api/conversations/[id]\")",
+      "Bash(mkdir -p \"c:/Chatbox AI - chuyên đề/Chatbox-AI/app/api/products/[id]\")"
+    ]
+  }
+}
