@@ -1,0 +1,1402 @@
+[
+  {
+    "id": "KHO-001",
+    "name": "Ổ cắm WiFi TechShop Plus",
+    "category": "Gia dụng thông minh",
+    "price": 4250000,
+    "original_price": null,
+    "discount": null,
+    "description": "Ổ cắm WiFi chính hãng TechShop, model Plus.",
+    "stock": 12,
+    "warranty": "18 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-002",
+    "name": "Giá đỡ laptop TechShop X3",
+    "category": "Phụ kiện máy tính",
+    "price": 1910000,
+    "original_price": null,
+    "discount": null,
+    "description": "Giá đỡ laptop chính hãng TechShop, model X3.",
+    "stock": 45,
+    "warranty": "24 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-003",
+    "name": "Máy lọc không khí TechShop S2",
+    "category": "Gia dụng thông minh",
+    "price": 5150000,
+    "original_price": 6500000,
+    "discount": "18%",
+    "description": "Máy lọc không khí chính hãng TechShop, model S2.",
+    "stock": 42,
+    "warranty": "18 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-004",
+    "name": "Ổ cắm WiFi TechShop S2",
+    "category": "Gia dụng thông minh",
+    "price": 13240000,
+    "original_price": null,
+    "discount": null,
+    "description": "Ổ cắm WiFi chính hãng TechShop, model S2.",
+    "stock": 25,
+    "warranty": "24 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-005",
+    "name": "Robot hút bụi TechShop S1",
+    "category": "Gia dụng thông minh",
+    "price": 15200000,
+    "original_price": null,
+    "discount": null,
+    "description": "Robot hút bụi chính hãng TechShop, model S1.",
+    "stock": 39,
+    "warranty": "24 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-006",
+    "name": "Camera IP ngoài trời TechShop X5",
+    "category": "Thiết bị mạng",
+    "price": 5930000,
+    "original_price": 6940000,
+    "discount": "20%",
+    "description": "Camera IP ngoài trời chính hãng TechShop, model X5.",
+    "stock": 20,
+    "warranty": "12 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-007",
+    "name": "Bàn phím cơ TechShop Pro",
+    "category": "Phụ kiện máy tính",
+    "price": 5240000,
+    "original_price": 5830000,
+    "discount": "25%",
+    "description": "Bàn phím cơ chính hãng TechShop, model Pro.",
+    "stock": 28,
+    "warranty": "12 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-008",
+    "name": "Bộ kích sóng TechShop Plus",
+    "category": "Thiết bị mạng",
+    "price": 3100000,
+    "original_price": null,
+    "discount": null,
+    "description": "Bộ kích sóng chính hãng TechShop, model Plus.",
+    "stock": 49,
+    "warranty": "12 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-009",
+    "name": "Webcam Full HD TechShop Pro",
+    "category": "Phụ kiện máy tính",
+    "price": 11510000,
+    "original_price": 14530000,
+    "discount": "22%",
+    "description": "Webcam Full HD chính hãng TechShop, model Pro.",
+    "stock": 7,
+    "warranty": "12 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-010",
+    "name": "Chuông cửa có hình TechShop X5",
+    "category": "Gia dụng thông minh",
+    "price": 4040000,
+    "original_price": null,
+    "discount": null,
+    "description": "Chuông cửa có hình chính hãng TechShop, model X5.",
+    "stock": 27,
+    "warranty": "12 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-011",
+    "name": "Bộ kích sóng TechShop Plus",
+    "category": "Thiết bị mạng",
+    "price": 4280000,
+    "original_price": null,
+    "discount": null,
+    "description": "Bộ kích sóng chính hãng TechShop, model Plus.",
+    "stock": 46,
+    "warranty": "24 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-012",
+    "name": "Loa karaoke xách tay TechShop Pro",
+    "category": "Âm thanh",
+    "price": 14960000,
+    "original_price": null,
+    "discount": null,
+    "description": "Loa karaoke xách tay chính hãng TechShop, model Pro.",
+    "stock": 40,
+    "warranty": "18 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-013",
+    "name": "Giá đỡ laptop TechShop Neo",
+    "category": "Phụ kiện máy tính",
+    "price": 8270000,
+    "original_price": null,
+    "discount": null,
+    "description": "Giá đỡ laptop chính hãng TechShop, model Neo.",
+    "stock": 19,
+    "warranty": "12 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-014",
+    "name": "Tai nghe chụp tai TechShop Lite",
+    "category": "Âm thanh",
+    "price": 1240000,
+    "original_price": null,
+    "discount": null,
+    "description": "Tai nghe chụp tai chính hãng TechShop, model Lite.",
+    "stock": 24,
+    "warranty": "12 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-015",
+    "name": "Webcam Full HD TechShop Pro",
+    "category": "Phụ kiện máy tính",
+    "price": 14340000,
+    "original_price": 17000000,
+    "discount": "14%",
+    "description": "Webcam Full HD chính hãng TechShop, model Pro.",
+    "stock": 22,
+    "warranty": "12 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-016",
+    "name": "Micro thu âm TechShop Ultra",
+    "category": "Âm thanh",
+    "price": 570000,
+    "original_price": null,
+    "discount": null,
+    "description": "Micro thu âm chính hãng TechShop, model Ultra.",
+    "stock": 41,
+    "warranty": "24 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-017",
+    "name": "Đèn LED thông minh TechShop S2",
+    "category": "Gia dụng thông minh",
+    "price": 12490000,
+    "original_price": null,
+    "discount": null,
+    "description": "Đèn LED thông minh chính hãng TechShop, model S2.",
+    "stock": 6,
+    "warranty": "24 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-018",
+    "name": "Soundbar TechShop X5",
+    "category": "Âm thanh",
+    "price": 5010000,
+    "original_price": null,
+    "discount": null,
+    "description": "Soundbar chính hãng TechShop, model X5.",
+    "stock": 12,
+    "warranty": "12 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-019",
+    "name": "Router WiFi 6 TechShop Lite",
+    "category": "Thiết bị mạng",
+    "price": 8010000,
+    "original_price": null,
+    "discount": null,
+    "description": "Router WiFi 6 chính hãng TechShop, model Lite.",
+    "stock": 8,
+    "warranty": "24 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-020",
+    "name": "Khóa cửa vân tay TechShop S2",
+    "category": "Gia dụng thông minh",
+    "price": 14650000,
+    "original_price": null,
+    "discount": null,
+    "description": "Khóa cửa vân tay chính hãng TechShop, model S2.",
+    "stock": 30,
+    "warranty": "24 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-021",
+    "name": "Soundbar TechShop X3",
+    "category": "Âm thanh",
+    "price": 6150000,
+    "original_price": null,
+    "discount": null,
+    "description": "Soundbar chính hãng TechShop, model X3.",
+    "stock": 23,
+    "warranty": "12 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-022",
+    "name": "Loa bluetooth TechShop Plus",
+    "category": "Âm thanh",
+    "price": 6440000,
+    "original_price": 7540000,
+    "discount": "18%",
+    "description": "Loa bluetooth chính hãng TechShop, model Plus.",
+    "stock": 12,
+    "warranty": "18 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-023",
+    "name": "Switch 8 cổng TechShop Plus",
+    "category": "Thiết bị mạng",
+    "price": 3800000,
+    "original_price": null,
+    "discount": null,
+    "description": "Switch 8 cổng chính hãng TechShop, model Plus.",
+    "stock": 12,
+    "warranty": "18 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-024",
+    "name": "Switch 8 cổng TechShop X5",
+    "category": "Thiết bị mạng",
+    "price": 9730000,
+    "original_price": null,
+    "discount": null,
+    "description": "Switch 8 cổng chính hãng TechShop, model X5.",
+    "stock": 44,
+    "warranty": "12 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-025",
+    "name": "Balo laptop chống nước TechShop Ultra",
+    "category": "Phụ kiện máy tính",
+    "price": 2250000,
+    "original_price": null,
+    "discount": null,
+    "description": "Balo laptop chống nước chính hãng TechShop, model Ultra.",
+    "stock": 4,
+    "warranty": "24 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-026",
+    "name": "Ổ cắm WiFi TechShop S2",
+    "category": "Gia dụng thông minh",
+    "price": 12200000,
+    "original_price": 13950000,
+    "discount": "15%",
+    "description": "Ổ cắm WiFi chính hãng TechShop, model S2.",
+    "stock": 38,
+    "warranty": "24 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-027",
+    "name": "Camera IP ngoài trời TechShop Pro",
+    "category": "Thiết bị mạng",
+    "price": 9860000,
+    "original_price": null,
+    "discount": null,
+    "description": "Camera IP ngoài trời chính hãng TechShop, model Pro.",
+    "stock": 26,
+    "warranty": "24 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-028",
+    "name": "Máy hút ẩm TechShop S2",
+    "category": "Gia dụng thông minh",
+    "price": 8880000,
+    "original_price": null,
+    "discount": null,
+    "description": "Máy hút ẩm chính hãng TechShop, model S2.",
+    "stock": 19,
+    "warranty": "24 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-029",
+    "name": "Máy hút ẩm TechShop Pro",
+    "category": "Gia dụng thông minh",
+    "price": 10040000,
+    "original_price": null,
+    "discount": null,
+    "description": "Máy hút ẩm chính hãng TechShop, model Pro.",
+    "stock": 5,
+    "warranty": "24 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-030",
+    "name": "Bàn phím cơ TechShop Neo",
+    "category": "Phụ kiện máy tính",
+    "price": 3500000,
+    "original_price": 4170000,
+    "discount": "21%",
+    "description": "Bàn phím cơ chính hãng TechShop, model Neo.",
+    "stock": 48,
+    "warranty": "24 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-031",
+    "name": "Chuông cửa có hình TechShop X5",
+    "category": "Gia dụng thông minh",
+    "price": 7780000,
+    "original_price": null,
+    "discount": null,
+    "description": "Chuông cửa có hình chính hãng TechShop, model X5.",
+    "stock": 20,
+    "warranty": "18 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-032",
+    "name": "Switch 8 cổng TechShop Max",
+    "category": "Thiết bị mạng",
+    "price": 1090000,
+    "original_price": null,
+    "discount": null,
+    "description": "Switch 8 cổng chính hãng TechShop, model Max.",
+    "stock": 15,
+    "warranty": "24 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-033",
+    "name": "Đèn LED thông minh TechShop Lite",
+    "category": "Gia dụng thông minh",
+    "price": 13490000,
+    "original_price": null,
+    "discount": null,
+    "description": "Đèn LED thông minh chính hãng TechShop, model Lite.",
+    "stock": 44,
+    "warranty": "18 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-034",
+    "name": "Tai nghe chụp tai TechShop Neo",
+    "category": "Âm thanh",
+    "price": 670000,
+    "original_price": 800000,
+    "discount": "18%",
+    "description": "Tai nghe chụp tai chính hãng TechShop, model Neo.",
+    "stock": 22,
+    "warranty": "24 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-035",
+    "name": "Giá đỡ laptop TechShop Lite",
+    "category": "Phụ kiện máy tính",
+    "price": 2240000,
+    "original_price": null,
+    "discount": null,
+    "description": "Giá đỡ laptop chính hãng TechShop, model Lite.",
+    "stock": 40,
+    "warranty": "18 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-036",
+    "name": "Loa bluetooth TechShop Pro",
+    "category": "Âm thanh",
+    "price": 15030000,
+    "original_price": null,
+    "discount": null,
+    "description": "Loa bluetooth chính hãng TechShop, model Pro.",
+    "stock": 22,
+    "warranty": "12 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-037",
+    "name": "Switch 8 cổng TechShop X5",
+    "category": "Thiết bị mạng",
+    "price": 4910000,
+    "original_price": 6310000,
+    "discount": "19%",
+    "description": "Switch 8 cổng chính hãng TechShop, model X5.",
+    "stock": 46,
+    "warranty": "18 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-038",
+    "name": "Router WiFi 6 TechShop Pro",
+    "category": "Thiết bị mạng",
+    "price": 1150000,
+    "original_price": 1320000,
+    "discount": "16%",
+    "description": "Router WiFi 6 chính hãng TechShop, model Pro.",
+    "stock": 37,
+    "warranty": "18 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-039",
+    "name": "Đèn LED thông minh TechShop Plus",
+    "category": "Gia dụng thông minh",
+    "price": 9670000,
+    "original_price": null,
+    "discount": null,
+    "description": "Đèn LED thông minh chính hãng TechShop, model Plus.",
+    "stock": 40,
+    "warranty": "18 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-040",
+    "name": "Soundbar TechShop Lite",
+    "category": "Âm thanh",
+    "price": 3780000,
+    "original_price": null,
+    "discount": null,
+    "description": "Soundbar chính hãng TechShop, model Lite.",
+    "stock": 14,
+    "warranty": "24 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-041",
+    "name": "Ổ cắm WiFi TechShop X5",
+    "category": "Gia dụng thông minh",
+    "price": 2180000,
+    "original_price": null,
+    "discount": null,
+    "description": "Ổ cắm WiFi chính hãng TechShop, model X5.",
+    "stock": 21,
+    "warranty": "24 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-042",
+    "name": "Router WiFi 6 TechShop S1",
+    "category": "Thiết bị mạng",
+    "price": 4260000,
+    "original_price": null,
+    "discount": null,
+    "description": "Router WiFi 6 chính hãng TechShop, model S1.",
+    "stock": 42,
+    "warranty": "24 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-043",
+    "name": "Máy hút ẩm TechShop X5",
+    "category": "Gia dụng thông minh",
+    "price": 2240000,
+    "original_price": 2640000,
+    "discount": "11%",
+    "description": "Máy hút ẩm chính hãng TechShop, model X5.",
+    "stock": 15,
+    "warranty": "18 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-044",
+    "name": "Robot hút bụi TechShop Plus",
+    "category": "Gia dụng thông minh",
+    "price": 11690000,
+    "original_price": 14900000,
+    "discount": "18%",
+    "description": "Robot hút bụi chính hãng TechShop, model Plus.",
+    "stock": 26,
+    "warranty": "18 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-045",
+    "name": "Bộ kích sóng TechShop Plus",
+    "category": "Thiết bị mạng",
+    "price": 4610000,
+    "original_price": null,
+    "discount": null,
+    "description": "Bộ kích sóng chính hãng TechShop, model Plus.",
+    "stock": 34,
+    "warranty": "12 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-046",
+    "name": "Tai nghe chụp tai TechShop Lite",
+    "category": "Âm thanh",
+    "price": 4380000,
+    "original_price": null,
+    "discount": null,
+    "description": "Tai nghe chụp tai chính hãng TechShop, model Lite.",
+    "stock": 19,
+    "warranty": "24 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-047",
+    "name": "Webcam Full HD TechShop Plus",
+    "category": "Phụ kiện máy tính",
+    "price": 11950000,
+    "original_price": null,
+    "discount": null,
+    "description": "Webcam Full HD chính hãng TechShop, model Plus.",
+    "stock": 23,
+    "warranty": "24 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-048",
+    "name": "Loa bluetooth TechShop Pro",
+    "category": "Âm thanh",
+    "price": 11580000,
+    "original_price": null,
+    "discount": null,
+    "description": "Loa bluetooth chính hãng TechShop, model Pro.",
+    "stock": 41,
+    "warranty": "24 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-049",
+    "name": "Bàn phím cơ TechShop Ultra",
+    "category": "Phụ kiện máy tính",
+    "price": 8540000,
+    "original_price": 10660000,
+    "discount": "15%",
+    "description": "Bàn phím cơ chính hãng TechShop, model Ultra.",
+    "stock": 24,
+    "warranty": "12 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-050",
+    "name": "Khóa cửa vân tay TechShop Ultra",
+    "category": "Gia dụng thông minh",
+    "price": 11570000,
+    "original_price": null,
+    "discount": null,
+    "description": "Khóa cửa vân tay chính hãng TechShop, model Ultra.",
+    "stock": 37,
+    "warranty": "24 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-051",
+    "name": "Tai nghe chụp tai TechShop Lite",
+    "category": "Âm thanh",
+    "price": 3580000,
+    "original_price": null,
+    "discount": null,
+    "description": "Tai nghe chụp tai chính hãng TechShop, model Lite.",
+    "stock": 34,
+    "warranty": "12 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-052",
+    "name": "Máy hút ẩm TechShop X5",
+    "category": "Gia dụng thông minh",
+    "price": 13040000,
+    "original_price": null,
+    "discount": null,
+    "description": "Máy hút ẩm chính hãng TechShop, model X5.",
+    "stock": 44,
+    "warranty": "24 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-053",
+    "name": "Soundbar TechShop Max",
+    "category": "Âm thanh",
+    "price": 11940000,
+    "original_price": null,
+    "discount": null,
+    "description": "Soundbar chính hãng TechShop, model Max.",
+    "stock": 42,
+    "warranty": "24 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-054",
+    "name": "Máy lọc không khí TechShop X5",
+    "category": "Gia dụng thông minh",
+    "price": 10500000,
+    "original_price": null,
+    "discount": null,
+    "description": "Máy lọc không khí chính hãng TechShop, model X5.",
+    "stock": 32,
+    "warranty": "18 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-055",
+    "name": "Micro thu âm TechShop Neo",
+    "category": "Âm thanh",
+    "price": 710000,
+    "original_price": null,
+    "discount": null,
+    "description": "Micro thu âm chính hãng TechShop, model Neo.",
+    "stock": 19,
+    "warranty": "18 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-056",
+    "name": "Chuột gaming TechShop X5",
+    "category": "Phụ kiện máy tính",
+    "price": 14800000,
+    "original_price": null,
+    "discount": null,
+    "description": "Chuột gaming chính hãng TechShop, model X5.",
+    "stock": 21,
+    "warranty": "24 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-057",
+    "name": "Robot hút bụi TechShop X3",
+    "category": "Gia dụng thông minh",
+    "price": 12890000,
+    "original_price": null,
+    "discount": null,
+    "description": "Robot hút bụi chính hãng TechShop, model X3.",
+    "stock": 17,
+    "warranty": "12 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-058",
+    "name": "Máy lọc không khí TechShop X3",
+    "category": "Gia dụng thông minh",
+    "price": 9430000,
+    "original_price": null,
+    "discount": null,
+    "description": "Máy lọc không khí chính hãng TechShop, model X3.",
+    "stock": 22,
+    "warranty": "24 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-059",
+    "name": "Router WiFi 6 TechShop Ultra",
+    "category": "Thiết bị mạng",
+    "price": 3790000,
+    "original_price": null,
+    "discount": null,
+    "description": "Router WiFi 6 chính hãng TechShop, model Ultra.",
+    "stock": 29,
+    "warranty": "12 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-060",
+    "name": "Ổ cắm WiFi TechShop Max",
+    "category": "Gia dụng thông minh",
+    "price": 7720000,
+    "original_price": 9850000,
+    "discount": "24%",
+    "description": "Ổ cắm WiFi chính hãng TechShop, model Max.",
+    "stock": 38,
+    "warranty": "18 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-061",
+    "name": "Chuột gaming TechShop X3",
+    "category": "Phụ kiện máy tính",
+    "price": 1340000,
+    "original_price": null,
+    "discount": null,
+    "description": "Chuột gaming chính hãng TechShop, model X3.",
+    "stock": 12,
+    "warranty": "18 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-062",
+    "name": "Camera IP ngoài trời TechShop Neo",
+    "category": "Thiết bị mạng",
+    "price": 2520000,
+    "original_price": null,
+    "discount": null,
+    "description": "Camera IP ngoài trời chính hãng TechShop, model Neo.",
+    "stock": 15,
+    "warranty": "18 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-063",
+    "name": "Quạt điều hòa TechShop S1",
+    "category": "Gia dụng thông minh",
+    "price": 14570000,
+    "original_price": null,
+    "discount": null,
+    "description": "Quạt điều hòa chính hãng TechShop, model S1.",
+    "stock": 40,
+    "warranty": "18 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-064",
+    "name": "Bộ kích sóng TechShop X5",
+    "category": "Thiết bị mạng",
+    "price": 2900000,
+    "original_price": 3460000,
+    "discount": "23%",
+    "description": "Bộ kích sóng chính hãng TechShop, model X5.",
+    "stock": 38,
+    "warranty": "12 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-065",
+    "name": "Quạt điều hòa TechShop X3",
+    "category": "Gia dụng thông minh",
+    "price": 5920000,
+    "original_price": null,
+    "discount": null,
+    "description": "Quạt điều hòa chính hãng TechShop, model X3.",
+    "stock": 17,
+    "warranty": "12 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-066",
+    "name": "Bàn phím cơ TechShop X5",
+    "category": "Phụ kiện máy tính",
+    "price": 15270000,
+    "original_price": null,
+    "discount": null,
+    "description": "Bàn phím cơ chính hãng TechShop, model X5.",
+    "stock": 13,
+    "warranty": "24 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-067",
+    "name": "Camera IP ngoài trời TechShop Lite",
+    "category": "Thiết bị mạng",
+    "price": 4950000,
+    "original_price": null,
+    "discount": null,
+    "description": "Camera IP ngoài trời chính hãng TechShop, model Lite.",
+    "stock": 22,
+    "warranty": "18 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-068",
+    "name": "Webcam Full HD TechShop Neo",
+    "category": "Phụ kiện máy tính",
+    "price": 6700000,
+    "original_price": null,
+    "discount": null,
+    "description": "Webcam Full HD chính hãng TechShop, model Neo.",
+    "stock": 14,
+    "warranty": "18 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-069",
+    "name": "Máy hút ẩm TechShop X3",
+    "category": "Gia dụng thông minh",
+    "price": 13270000,
+    "original_price": null,
+    "discount": null,
+    "description": "Máy hút ẩm chính hãng TechShop, model X3.",
+    "stock": 6,
+    "warranty": "24 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-070",
+    "name": "Switch 8 cổng TechShop X5",
+    "category": "Thiết bị mạng",
+    "price": 13150000,
+    "original_price": 15910000,
+    "discount": "22%",
+    "description": "Switch 8 cổng chính hãng TechShop, model X5.",
+    "stock": 22,
+    "warranty": "18 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-071",
+    "name": "Bàn phím cơ TechShop Lite",
+    "category": "Phụ kiện máy tính",
+    "price": 12610000,
+    "original_price": null,
+    "discount": null,
+    "description": "Bàn phím cơ chính hãng TechShop, model Lite.",
+    "stock": 13,
+    "warranty": "24 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-072",
+    "name": "Chuông cửa có hình TechShop Pro",
+    "category": "Gia dụng thông minh",
+    "price": 8160000,
+    "original_price": null,
+    "discount": null,
+    "description": "Chuông cửa có hình chính hãng TechShop, model Pro.",
+    "stock": 47,
+    "warranty": "12 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-073",
+    "name": "Chuông cửa có hình TechShop Plus",
+    "category": "Gia dụng thông minh",
+    "price": 6570000,
+    "original_price": null,
+    "discount": null,
+    "description": "Chuông cửa có hình chính hãng TechShop, model Plus.",
+    "stock": 25,
+    "warranty": "18 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-074",
+    "name": "Balo laptop chống nước TechShop X3",
+    "category": "Phụ kiện máy tính",
+    "price": 9590000,
+    "original_price": null,
+    "discount": null,
+    "description": "Balo laptop chống nước chính hãng TechShop, model X3.",
+    "stock": 9,
+    "warranty": "24 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-075",
+    "name": "Soundbar TechShop Pro",
+    "category": "Âm thanh",
+    "price": 3410000,
+    "original_price": null,
+    "discount": null,
+    "description": "Soundbar chính hãng TechShop, model Pro.",
+    "stock": 8,
+    "warranty": "18 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-076",
+    "name": "Đèn LED thông minh TechShop Plus",
+    "category": "Gia dụng thông minh",
+    "price": 12900000,
+    "original_price": 15240000,
+    "discount": "11%",
+    "description": "Đèn LED thông minh chính hãng TechShop, model Plus.",
+    "stock": 35,
+    "warranty": "12 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-077",
+    "name": "Khóa cửa vân tay TechShop X3",
+    "category": "Gia dụng thông minh",
+    "price": 13590000,
+    "original_price": 15160000,
+    "discount": "16%",
+    "description": "Khóa cửa vân tay chính hãng TechShop, model X3.",
+    "stock": 17,
+    "warranty": "18 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-078",
+    "name": "Micro thu âm TechShop S2",
+    "category": "Âm thanh",
+    "price": 2960000,
+    "original_price": null,
+    "discount": null,
+    "description": "Micro thu âm chính hãng TechShop, model S2.",
+    "stock": 43,
+    "warranty": "18 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-079",
+    "name": "Micro thu âm TechShop Pro",
+    "category": "Âm thanh",
+    "price": 11310000,
+    "original_price": 13460000,
+    "discount": "20%",
+    "description": "Micro thu âm chính hãng TechShop, model Pro.",
+    "stock": 30,
+    "warranty": "12 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-080",
+    "name": "Micro thu âm TechShop S1",
+    "category": "Âm thanh",
+    "price": 7960000,
+    "original_price": null,
+    "discount": null,
+    "description": "Micro thu âm chính hãng TechShop, model S1.",
+    "stock": 35,
+    "warranty": "24 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-081",
+    "name": "Camera IP ngoài trời TechShop Pro",
+    "category": "Thiết bị mạng",
+    "price": 3550000,
+    "original_price": null,
+    "discount": null,
+    "description": "Camera IP ngoài trời chính hãng TechShop, model Pro.",
+    "stock": 41,
+    "warranty": "12 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-082",
+    "name": "Tai nghe chụp tai TechShop Plus",
+    "category": "Âm thanh",
+    "price": 6110000,
+    "original_price": null,
+    "discount": null,
+    "description": "Tai nghe chụp tai chính hãng TechShop, model Plus.",
+    "stock": 39,
+    "warranty": "18 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-083",
+    "name": "Switch 8 cổng TechShop Pro",
+    "category": "Thiết bị mạng",
+    "price": 11840000,
+    "original_price": null,
+    "discount": null,
+    "description": "Switch 8 cổng chính hãng TechShop, model Pro.",
+    "stock": 36,
+    "warranty": "12 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-084",
+    "name": "Chuông cửa có hình TechShop Pro",
+    "category": "Gia dụng thông minh",
+    "price": 15280000,
+    "original_price": null,
+    "discount": null,
+    "description": "Chuông cửa có hình chính hãng TechShop, model Pro.",
+    "stock": 32,
+    "warranty": "18 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-085",
+    "name": "Balo laptop chống nước TechShop Plus",
+    "category": "Phụ kiện máy tính",
+    "price": 8310000,
+    "original_price": 10720000,
+    "discount": "17%",
+    "description": "Balo laptop chống nước chính hãng TechShop, model Plus.",
+    "stock": 31,
+    "warranty": "18 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-086",
+    "name": "Loa bluetooth TechShop X3",
+    "category": "Âm thanh",
+    "price": 13790000,
+    "original_price": null,
+    "discount": null,
+    "description": "Loa bluetooth chính hãng TechShop, model X3.",
+    "stock": 33,
+    "warranty": "12 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-087",
+    "name": "Máy lọc không khí TechShop Plus",
+    "category": "Gia dụng thông minh",
+    "price": 1170000,
+    "original_price": null,
+    "discount": null,
+    "description": "Máy lọc không khí chính hãng TechShop, model Plus.",
+    "stock": 35,
+    "warranty": "24 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-088",
+    "name": "Hub USB-C TechShop Pro",
+    "category": "Phụ kiện máy tính",
+    "price": 9610000,
+    "original_price": 12090000,
+    "discount": "24%",
+    "description": "Hub USB-C chính hãng TechShop, model Pro.",
+    "stock": 30,
+    "warranty": "18 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-089",
+    "name": "Chuột gaming TechShop Ultra",
+    "category": "Phụ kiện máy tính",
+    "price": 5330000,
+    "original_price": null,
+    "discount": null,
+    "description": "Chuột gaming chính hãng TechShop, model Ultra.",
+    "stock": 5,
+    "warranty": "12 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-090",
+    "name": "Hub USB-C TechShop Ultra",
+    "category": "Phụ kiện máy tính",
+    "price": 10600000,
+    "original_price": null,
+    "discount": null,
+    "description": "Hub USB-C chính hãng TechShop, model Ultra.",
+    "stock": 48,
+    "warranty": "24 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-091",
+    "name": "Robot hút bụi TechShop S1",
+    "category": "Gia dụng thông minh",
+    "price": 580000,
+    "original_price": null,
+    "discount": null,
+    "description": "Robot hút bụi chính hãng TechShop, model S1.",
+    "stock": 14,
+    "warranty": "18 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-092",
+    "name": "Router WiFi 6 TechShop S1",
+    "category": "Thiết bị mạng",
+    "price": 4060000,
+    "original_price": null,
+    "discount": null,
+    "description": "Router WiFi 6 chính hãng TechShop, model S1.",
+    "stock": 31,
+    "warranty": "12 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-093",
+    "name": "Loa karaoke xách tay TechShop Lite",
+    "category": "Âm thanh",
+    "price": 11990000,
+    "original_price": null,
+    "discount": null,
+    "description": "Loa karaoke xách tay chính hãng TechShop, model Lite.",
+    "stock": 8,
+    "warranty": "24 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-094",
+    "name": "Soundbar TechShop S1",
+    "category": "Âm thanh",
+    "price": 1680000,
+    "original_price": 2070000,
+    "discount": "11%",
+    "description": "Soundbar chính hãng TechShop, model S1.",
+    "stock": 40,
+    "warranty": "12 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-095",
+    "name": "Giá đỡ laptop TechShop X5",
+    "category": "Phụ kiện máy tính",
+    "price": 1730000,
+    "original_price": null,
+    "discount": null,
+    "description": "Giá đỡ laptop chính hãng TechShop, model X5.",
+    "stock": 18,
+    "warranty": "12 tháng",
+    "tags": [
+      "Phụ kiện máy tính"
+    ]
+  },
+  {
+    "id": "KHO-096",
+    "name": "Bộ kích sóng TechShop Pro",
+    "category": "Thiết bị mạng",
+    "price": 4740000,
+    "original_price": null,
+    "discount": null,
+    "description": "Bộ kích sóng chính hãng TechShop, model Pro.",
+    "stock": 6,
+    "warranty": "12 tháng",
+    "tags": [
+      "Thiết bị mạng"
+    ]
+  },
+  {
+    "id": "KHO-097",
+    "name": "Chuông cửa có hình TechShop X3",
+    "category": "Gia dụng thông minh",
+    "price": 6680000,
+    "original_price": null,
+    "discount": null,
+    "description": "Chuông cửa có hình chính hãng TechShop, model X3.",
+    "stock": 23,
+    "warranty": "12 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  },
+  {
+    "id": "KHO-098",
+    "name": "Loa bluetooth TechShop Pro",
+    "category": "Âm thanh",
+    "price": 2560000,
+    "original_price": null,
+    "discount": null,
+    "description": "Loa bluetooth chính hãng TechShop, model Pro.",
+    "stock": 23,
+    "warranty": "24 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-099",
+    "name": "Micro thu âm TechShop Max",
+    "category": "Âm thanh",
+    "price": 4510000,
+    "original_price": null,
+    "discount": null,
+    "description": "Micro thu âm chính hãng TechShop, model Max.",
+    "stock": 44,
+    "warranty": "24 tháng",
+    "tags": [
+      "Âm thanh"
+    ]
+  },
+  {
+    "id": "KHO-100",
+    "name": "Quạt điều hòa TechShop Lite",
+    "category": "Gia dụng thông minh",
+    "price": 9640000,
+    "original_price": null,
+    "discount": null,
+    "description": "Quạt điều hòa chính hãng TechShop, model Lite.",
+    "stock": 10,
+    "warranty": "18 tháng",
+    "tags": [
+      "Gia dụng thông minh"
+    ]
+  }
+]
