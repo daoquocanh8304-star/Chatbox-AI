@@ -2,12 +2,44 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { Be_Vietnam_Pro } from "next/font/google";
+import { motion, MotionConfig } from "motion/react";
+import { LogoWordmark } from "@/FRONTEND/components/common/BrandLogo";
+
+/* ============================================================
+ * Trang chọn/quản lý cửa hàng — cầu nối từ landing sang dashboard.
+ * Cùng ngôn ngữ thiết kế với trang chủ: dark zinc, accent blue→cyan,
+ * nút pill, thẻ rounded-2xl, motion reveal + hover lift.
+ * ============================================================ */
+
+const beVietnam = Be_Vietnam_Pro({
+  weight: ["400", "500", "600", "700", "800"],
+  subsets: ["latin", "vietnamese"],
+  display: "swap",
+});
 
 interface Shop {
   id: string;
   name: string;
   created_at?: string;
 }
+
+/* Icon stroke-2 — cùng idiom với toàn dự án */
+function Icon({ d, size = 18, className = "" }: { d: React.ReactNode; size?: number; className?: string }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      {d}
+    </svg>
+  );
+}
+const IC = {
+  plus: (<><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></>),
+  logout: (<><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></>),
+  store: (<><path d="M3 9l1-5h16l1 5" /><path d="M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9" /><path d="M9 22V12h6v10" /></>),
+  trash: (<><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></>),
+  arrow: (<><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></>),
+};
 
 function getToken() {
   return typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
@@ -97,118 +129,171 @@ export default function ChonCuaHang() {
       return;
     }
     setShops((p) => p.filter((s) => s.id !== id));
-    // Nếu đang chọn đúng shop vừa xoá thì bỏ chọn để tránh dashboard trỏ vào shop không tồn tại
     if (localStorage.getItem("selected_shop_id") === id) {
       localStorage.removeItem("selected_shop_id");
     }
   }
 
-  function logout() {
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
     localStorage.removeItem("auth_token");
-    router.push("/login");
+    router.push("/");
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
-      {/* Header */}
-      <header className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 bg-white rounded-full px-4 py-2 shadow-sm">
-            <div className="w-7 h-7 bg-blue-600 rounded-lg flex items-center justify-center">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+    <MotionConfig reducedMotion="user">
+      <div className={`${beVietnam.className} relative min-h-[100dvh] overflow-x-clip bg-zinc-950 text-zinc-100 selection:bg-cyan-400/30`}>
+        {/* Nền: lưới mờ + hai dải aurora — đồng bộ hero landing */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(ellipse_70%_50%_at_50%_0%,black,transparent)]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div className="absolute -top-32 -left-24 w-[34rem] h-[34rem] rounded-full bg-blue-600/15 blur-3xl" />
+          <div className="absolute -top-10 right-[-8rem] w-[30rem] h-[30rem] rounded-full bg-cyan-400/10 blur-3xl" />
+        </div>
+
+        {/* Header */}
+        <header className="relative z-10 border-b border-white/5 bg-zinc-950/70 backdrop-blur">
+          <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <LogoWordmark size={32} />
+              <span className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm text-zinc-300">
+                Quản lý cửa hàng
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 px-1 text-[11px] font-bold text-white">{shops.length}</span>
+              </span>
             </div>
-            <span className="font-bold text-gray-900">ChatAI</span>
-          </div>
-          <div className="bg-white rounded-full px-4 py-2 shadow-sm flex items-center gap-2 text-sm text-gray-700">
-            Quản lý cửa hàng
-            <span className="bg-blue-600 text-white text-xs font-semibold w-5 h-5 rounded-full flex items-center justify-center">{shops.length}</span>
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => { setShowCreate(true); setName(""); setError(null); }}
-            className="flex items-center gap-2 bg-blue-600 text-white text-sm px-4 py-2.5 rounded-full font-medium hover:bg-blue-700 transition-colors shadow-sm"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
-            Tạo cửa hàng
-          </button>
-          {userName && <span className="text-sm text-gray-500 hidden sm:inline">{userName}</span>}
-          <button onClick={logout} title="Đăng xuất" className="w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-sm text-gray-500 hover:text-red-600 transition-colors">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></svg>
-          </button>
-        </div>
-      </header>
-
-      {/* Body */}
-      <main className="max-w-6xl mx-auto px-6 py-10">
-        <div className="text-center mb-10">
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Chọn cửa hàng để vào quản lý</h1>
-          <p className="text-gray-500 text-sm">Mỗi cửa hàng là một chatbot riêng với cấu hình và hội thoại riêng.</p>
-        </div>
-
-        {loading ? (
-          <div className="text-center py-16 text-gray-400 text-sm">Đang tải...</div>
-        ) : shops.length === 0 ? (
-          <div className="text-center py-16 text-gray-400">
-            <p className="text-4xl mb-3">🏪</p>
-            <p className="text-sm">Chưa có cửa hàng nào. Bấm &quot;Tạo cửa hàng&quot; để bắt đầu.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto">
-            {shops.map((s) => (
-              <div key={s.id} className="relative bg-white rounded-2xl shadow-md border border-gray-100 p-6 flex flex-col items-center text-center hover:shadow-lg transition-shadow group">
-                {/* Nút xoá — chỉ hiện khi còn từ 2 cửa hàng trở lên (server cũng chặn xoá cửa hàng cuối) */}
-                {shops.length > 1 && (
-                  <button
-                    onClick={() => removeShop(s.id, s.name)}
-                    title="Xoá cửa hàng"
-                    className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-lg text-gray-300 hover:text-red-600 hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
-                  >
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
-                  </button>
-                )}
-                <div className="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center mb-4">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 9l1-5h16l1 5" /><path d="M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9" /><path d="M9 22V12h6v10" /></svg>
-                </div>
-                <h3 className="font-bold text-gray-900 mb-1">{s.name}</h3>
-                <p className="text-xs text-orange-500 font-medium mb-5">Tạo ngày: {formatDate(s.created_at)}</p>
-                <button
-                  onClick={() => chooseShop(s.id)}
-                  className="w-full bg-gradient-to-r from-blue-500 to-blue-600 text-white py-3 rounded-xl font-semibold text-sm hover:from-blue-600 hover:to-blue-700 transition-all shadow-sm"
-                >
-                  Chọn cửa hàng
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-      </main>
-
-      {/* Create modal */}
-      {showCreate && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6">
-            <h2 className="font-bold text-gray-900 text-lg mb-4">Tạo cửa hàng mới</h2>
-            <label className="text-xs font-medium text-gray-700 mb-1 block">Tên cửa hàng</label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && createShop()}
-              placeholder="VD: Shop điện tử, Cửa hàng thời trang…"
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-200 mb-3"
-              autoFocus
-            />
-            {error && <p className="text-xs text-red-600 mb-3">{error}</p>}
-            <div className="flex gap-2">
-              <button onClick={() => setShowCreate(false)} className="flex-1 border border-gray-200 text-gray-700 py-2.5 rounded-xl text-sm font-medium hover:bg-gray-50">Huỷ</button>
-              <button onClick={createShop} disabled={busy || !name.trim()} className="flex-1 bg-blue-600 text-white py-2.5 rounded-xl text-sm font-medium hover:bg-blue-700 disabled:opacity-50">
-                {busy ? "Đang tạo..." : "Tạo cửa hàng"}
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => { setShowCreate(true); setName(""); setError(null); }}
+                className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-500/20 transition hover:brightness-110 active:scale-[0.98]"
+              >
+                <Icon d={IC.plus} size={15} />
+                Tạo cửa hàng
+              </button>
+              {userName && <span className="hidden sm:inline text-sm text-zinc-400">{userName}</span>}
+              <button
+                onClick={logout}
+                title="Đăng xuất"
+                className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-zinc-400 hover:text-red-400 hover:border-red-400/30 transition-colors"
+              >
+                <Icon d={IC.logout} size={16} />
               </button>
             </div>
           </div>
-        </div>
-      )}
-    </div>
+        </header>
+
+        {/* Body */}
+        <main className="relative z-10 max-w-7xl mx-auto px-6 py-14">
+          <motion.div
+            className="text-center mb-12"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white">
+              Chọn cửa hàng để vào quản lý
+            </h1>
+            <p className="mt-2 text-sm text-zinc-500">
+              Mỗi cửa hàng là một chatbot riêng với cấu hình và hội thoại riêng.
+            </p>
+          </motion.div>
+
+          {loading ? (
+            <div className="mx-auto flex max-w-[1130px] flex-wrap justify-center gap-5">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="shimmer-track h-64 w-[210px] rounded-2xl border border-white/8 bg-white/[0.03]" />
+              ))}
+            </div>
+          ) : shops.length === 0 ? (
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="max-w-md mx-auto text-center rounded-2xl border border-white/8 bg-white/[0.02] px-8 py-16"
+            >
+              <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-cyan-400/10 text-cyan-300">
+                <Icon d={IC.store} size={30} />
+              </div>
+              <p className="text-zinc-300 font-medium">Chưa có cửa hàng nào</p>
+              <p className="mt-1.5 text-sm text-zinc-500">Bấm &quot;Tạo cửa hàng&quot; để bắt đầu.</p>
+            </motion.div>
+          ) : (
+            <div className="mx-auto flex max-w-[1130px] flex-wrap justify-center gap-5">
+              {shops.map((s, i) => (
+                <motion.div
+                  key={s.id}
+                  initial={{ opacity: 0, y: 22 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: i * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                  className="group relative flex w-[210px] flex-col items-center rounded-2xl border border-white/8 bg-zinc-900/60 p-6 text-center transition-all duration-300 hover:-translate-y-1 hover:border-cyan-400/30 hover:shadow-lg hover:shadow-cyan-500/5"
+                >
+                  {/* Nút xoá — chỉ hiện khi còn từ 2 cửa hàng trở lên */}
+                  {shops.length > 1 && (
+                    <button
+                      onClick={() => removeShop(s.id, s.name)}
+                      title="Xoá cửa hàng"
+                      className="absolute top-3 right-3 grid h-8 w-8 place-items-center rounded-lg text-zinc-600 opacity-0 transition-all hover:bg-red-500/10 hover:text-red-400 group-hover:opacity-100 focus:opacity-100"
+                    >
+                      <Icon d={IC.trash} size={15} />
+                    </button>
+                  )}
+                  <div className="mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-blue-500/15 to-cyan-400/10 text-cyan-300 ring-1 ring-inset ring-white/10">
+                    <Icon d={IC.store} size={28} />
+                  </div>
+                  <h3 className="font-semibold text-white">{s.name}</h3>
+                  <p className="mt-1 mb-5 text-xs text-zinc-500">Tạo ngày {formatDate(s.created_at)}</p>
+                  <button
+                    onClick={() => chooseShop(s.id)}
+                    className="group/btn mt-auto inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-500/15 transition hover:brightness-110 active:scale-[0.98]"
+                  >
+                    Chọn cửa hàng
+                    <span className="transition-transform group-hover/btn:translate-x-0.5"><Icon d={IC.arrow} size={15} /></span>
+                  </button>
+                </motion.div>
+              ))}
+            </div>
+          )}
+        </main>
+
+        {/* Create modal */}
+        {showCreate && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+            <motion.div
+              initial={{ opacity: 0, y: 10, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="relative w-full max-w-sm overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 p-6 shadow-2xl shadow-black/60"
+            >
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[radial-gradient(ellipse_60%_100%_at_50%_0%,rgba(34,211,238,0.13),transparent_70%)]" />
+              <h2 className="relative mb-4 text-lg font-bold text-white">Tạo cửa hàng mới</h2>
+              <label className="relative mb-1.5 block text-[13px] font-medium text-zinc-400">Tên cửa hàng</label>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && createShop()}
+                placeholder="VD: Shop điện tử, Cửa hàng thời trang…"
+                className="relative w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 outline-none transition focus:border-cyan-400/30 focus:ring-2 focus:ring-cyan-400/40"
+                autoFocus
+              />
+              {error && <p className="relative mt-3 text-xs text-red-400">{error}</p>}
+              <div className="relative mt-4 flex gap-2">
+                <button
+                  onClick={() => setShowCreate(false)}
+                  className="flex-1 rounded-full border border-white/15 py-2.5 text-sm font-medium text-zinc-300 transition hover:border-white/30 hover:text-white"
+                >
+                  Huỷ
+                </button>
+                <button
+                  onClick={createShop}
+                  disabled={busy || !name.trim()}
+                  className="flex-1 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 py-2.5 text-sm font-semibold text-white transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
+                >
+                  {busy ? "Đang tạo..." : "Tạo cửa hàng"}
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </div>
+    </MotionConfig>
   );
 }

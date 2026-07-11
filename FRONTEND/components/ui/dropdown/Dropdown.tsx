@@ -1,6 +1,8 @@
 "use client";
 import type React from "react";
 import { useEffect, useRef } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { MENU, menuMotion } from "@/FRONTEND/components/ui/kit";
 
 interface DropdownProps {
   isOpen: boolean;
@@ -9,6 +11,9 @@ interface DropdownProps {
   className?: string;
 }
 
+/* Panel nền cho các menu trên header (avatar, thông báo).
+ * Chất liệu + motion lấy từ hệ MENU trong kit để đồng bộ với mọi dropdown khác:
+ * glass mờ, spring pop, đóng bằng click-ngoài hoặc Esc. */
 export const Dropdown: React.FC<DropdownProps> = ({
   isOpen,
   onClose,
@@ -18,6 +23,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!isOpen) return;
     const handleClickOutside = (event: MouseEvent) => {
       if (
         dropdownRef.current &&
@@ -27,19 +33,28 @@ export const Dropdown: React.FC<DropdownProps> = ({
         onClose();
       }
     };
-
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [onClose]);
-
-  if (!isOpen) return null;
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [isOpen, onClose]);
 
   return (
-    <div
-      ref={dropdownRef}
-      className={`absolute z-40 right-0 mt-2 rounded-xl border border-gray-200 bg-white shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark ${className}`}
-    >
-      {children}
-    </div>
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          ref={dropdownRef}
+          {...menuMotion()}
+          className={`${MENU.panel} absolute right-0 z-40 mt-2 origin-top-right ${className}`}
+        >
+          {children}
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

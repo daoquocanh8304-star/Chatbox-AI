@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Be_Vietnam_Pro } from "next/font/google";
 import {
@@ -51,6 +52,7 @@ const IC = {
   arrow: (<><line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" /></>),
   receipt: (<><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z" /><line x1="8" y1="8" x2="16" y2="8" /><line x1="8" y1="12" x2="16" y2="12" /></>),
   close: (<><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>),
+  copy: (<><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></>),
   eye: (<><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></>),
   eyeOff: (<><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" /><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" /><line x1="1" y1="1" x2="23" y2="23" /></>),
 };
@@ -148,8 +150,11 @@ function AuthModal({ defaultTab, onClose }: { defaultTab: AuthTab; onClose: () =
     ? (() => { try { return JSON.parse(localStorage.getItem(SAVED_CREDS_KEY) ?? "null"); } catch { return null; } })()
     : null;
 
-  const [login, setLogin] = useState({ email: "", password: "" });
-  const [rememberMe, setRememberMe] = useState(false);
+  // Tài khoản đã tick "ghi nhớ đăng nhập" trước đó → tự điền sẵn email + mật khẩu.
+  const [login, setLogin] = useState(() =>
+    savedCreds ? { email: savedCreds.email, password: savedCreds.password } : { email: "", password: "" }
+  );
+  const [rememberMe, setRememberMe] = useState(!!savedCreds);
   const [reg, setReg] = useState({ name: "", email: "", password: "", confirm: "" });
   const [showSuggestion, setShowSuggestion] = useState(false);
   const [showPw, setShowPw] = useState(false);
@@ -168,7 +173,7 @@ function AuthModal({ defaultTab, onClose }: { defaultTab: AuthTab; onClose: () =
     if (rememberMe) {
       localStorage.setItem(SAVED_CREDS_KEY, JSON.stringify({ email: login.email, password: login.password }));
     }
-    router.push("/dashboard");
+    router.push("/chon-cua-hang");
   }
 
   async function handleRegister(e: React.FormEvent) {
@@ -184,7 +189,7 @@ function AuthModal({ defaultTab, onClose }: { defaultTab: AuthTab; onClose: () =
     const data = await res.json();
     if (!res.ok) { setError(data.error ?? "Đăng ký thất bại"); setLoading(false); return; }
     localStorage.setItem("auth_token", data.token);
-    router.push("/dashboard");
+    router.push("/chon-cua-hang");
   }
 
   const inputCls = "w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 focus:border-cyan-400/30 hover:border-white/20 transition";
@@ -472,10 +477,55 @@ function HeroHeadline() {
   );
 }
 
+/* ---------- Khối mã nhúng: cửa sổ editor thu nhỏ + nút sao chép thật ---------- */
+const EMBED_CODE = `<script src="https://chatai.vn/widget.js" data-key="chatai_pk_..." async></script>`;
+function EmbedSnippet() {
+  const [copied, setCopied] = useState(false);
+  function copy() {
+    navigator.clipboard.writeText(EMBED_CODE).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    }).catch(() => {});
+  }
+  return (
+    <div className="mt-14 max-w-3xl mx-auto">
+      <div className="rounded-2xl border border-white/8 bg-zinc-950 overflow-hidden shadow-[0_24px_70px_-35px_rgba(34,211,238,0.25)]">
+        {/* thanh tiêu đề giả lập cửa sổ editor */}
+        <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/5 bg-white/[0.02]">
+          <div className="flex items-center gap-3">
+            <div className="flex gap-1.5" aria-hidden>
+              <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
+              <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
+              <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
+            </div>
+            <span className="font-mono text-xs text-zinc-500">index.html</span>
+          </div>
+          <button
+            onClick={copy}
+            className={`flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border transition ${
+              copied
+                ? "border-emerald-400/30 text-emerald-300"
+                : "border-white/10 text-zinc-400 hover:text-white hover:border-white/25"
+            }`}
+          >
+            <Icon d={copied ? IC.check : IC.copy} size={13} />
+            {copied ? "Đã sao chép" : "Sao chép"}
+          </button>
+        </div>
+        <div className="px-5 py-4 font-mono text-[13px] text-zinc-300 overflow-x-auto whitespace-nowrap">
+          <span className="text-cyan-300">{"<script"}</span> src=<span className="text-emerald-300">&quot;https://chatai.vn/widget.js&quot;</span> data-key=<span className="text-emerald-300">&quot;chatai_pk_...&quot;</span> async<span className="text-cyan-300">{"></script>"}</span>
+        </div>
+      </div>
+      <p className="text-center text-sm text-zinc-500 mt-4">
+        Một thẻ script duy nhất. Không cần SDK, không cần sửa backend.
+      </p>
+    </div>
+  );
+}
+
 /* ============================ TRANG ============================ */
 export default function Home() {
   const [authModal, setAuthModal] = useState<AuthTab | null>(null);
-  const router = useRouter();
 
   // Parallax hero: khung chat + quầng sáng trôi lệch pha khi cuộn
   const heroRef = useRef<HTMLElement>(null);
@@ -484,13 +534,15 @@ export default function Home() {
   const auroraY = useTransform(scrollYProgress, [0, 1], [0, -80]);
 
   useEffect(() => {
-    const token = localStorage.getItem("auth_token");
-    if (!token) return;
-    fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => r.json())
-      .then((data) => { if (data.user) router.replace("/dashboard"); })
-      .catch(() => {});
-  }, [router]);
+    // Bị middleware đá về vì chưa đăng nhập → mở sẵn modal đăng nhập
+    if (new URLSearchParams(window.location.search).get("auth") === "login") {
+      localStorage.removeItem("auth_token"); // token phía client cũng đã vô hiệu
+      setAuthModal("login");
+      window.history.replaceState(null, "", "/"); // dọn ?auth=login khỏi thanh địa chỉ
+    }
+    // KHÔNG tự động vào dashboard dù đã đăng nhập/ghi nhớ — luôn giữ ở trang chủ.
+    // Người dùng chủ động bấm "Đăng nhập" mới vào; tài khoản đã ghi nhớ sẽ tự điền sẵn.
+  }, []);
 
   const openSignup = () => setAuthModal("register");
 
@@ -514,7 +566,11 @@ export default function Home() {
           background-size: 26px 26px;
           mask-image: radial-gradient(ellipse 75% 90% at 50% 40%, black, transparent);
         }
+        /* neo section không bị nav dính che mất khi cuộn tới */
+        html { scroll-padding-top: 76px; }
         @media (prefers-reduced-motion: no-preference) {
+          /* bấm link nav trượt mượt xuống section thay vì nhảy cụp */
+          html { scroll-behavior: smooth; }
           @keyframes ldPop { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
           .ld-auth { animation: ldPop .18s ease-out; }
           .ld-pop { animation: ldPop .3s cubic-bezier(.16,1,.3,1); }
@@ -563,7 +619,9 @@ export default function Home() {
       {/* ---------- Nav ---------- */}
       <nav className="sticky top-0 z-40 bg-zinc-950/80 backdrop-blur border-b border-white/5">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <LogoWordmark size={32} />
+          <Link href="/" aria-label="Về trang chủ ChatAI" className="rounded-lg focus-visible:outline-2 focus-visible:outline-cyan-400/60">
+            <LogoWordmark size={32} />
+          </Link>
           <div className="hidden md:flex items-center gap-8 text-sm text-zinc-400">
             <a href="#features" className="hover:text-white transition-colors">Tính năng</a>
             <a href="#how-it-works" className="hover:text-white transition-colors">Cách hoạt động</a>
@@ -708,16 +766,6 @@ export default function Home() {
           </Reveal>
 
           <div className="grid md:grid-cols-3 gap-10 relative">
-            {/* đường nối tự vẽ từ trái sang khi cuộn tới (desktop) */}
-            <div aria-hidden className="hidden md:block absolute top-6 left-[16%] right-[16%] h-px overflow-hidden">
-              <motion.div
-                className="h-full bg-gradient-to-r from-blue-500/50 via-cyan-400/60 to-blue-500/50 origin-left"
-                initial={{ scaleX: 0 }}
-                whileInView={{ scaleX: 1 }}
-                viewport={{ once: true, amount: 0.9 }}
-                transition={{ duration: 1.1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              />
-            </div>
             {[
               { n: "1", title: "Nhập dữ liệu cửa hàng", desc: "Sản phẩm, giá, chính sách, câu hỏi thường gặp. Nhập tay hoặc đồng bộ từ file Excel." },
               { n: "2", title: "Lấy mã nhúng", desc: "Hệ thống cấp sẵn một khóa công khai gắn trong một thẻ script duy nhất." },
@@ -725,8 +773,23 @@ export default function Home() {
             ].map((s, i) => (
               <Reveal key={s.n} delay={0.15 + i * 0.18}>
                 <div className="relative text-center md:text-left">
-                  <div className="w-12 h-12 rounded-full bg-zinc-950 border border-cyan-400/40 text-cyan-300 font-bold flex items-center justify-center mx-auto md:mx-0 mb-5 relative z-10 shadow-[0_0_24px_rgba(34,211,238,0.15)]">
-                    {s.n}
+                  <div className="relative mb-5 flex justify-center md:justify-start">
+                    <div className="w-12 h-12 rounded-full bg-zinc-950 border border-cyan-400/40 text-cyan-300 font-bold flex items-center justify-center relative z-10 shadow-[0_0_24px_rgba(34,211,238,0.15)]">
+                      {s.n}
+                    </div>
+                    {/* đoạn nối tự vẽ sang vòng số kế tiếp — đo từ mép vòng này tới mép vòng kia
+                        (gap-10 = 40px; chừa 12px đệm mỗi đầu) nên không còn hụt/thò như vẽ đè theo % */}
+                    {i < 2 && (
+                      <div aria-hidden className="hidden md:block absolute top-1/2 -translate-y-1/2 left-[60px] w-[calc(100%-32px)] h-px">
+                        <motion.div
+                          className="h-full bg-gradient-to-r from-cyan-400/60 to-blue-500/25 origin-left"
+                          initial={{ scaleX: 0 }}
+                          whileInView={{ scaleX: 1 }}
+                          viewport={{ once: true, amount: 1 }}
+                          transition={{ duration: 0.65, delay: 0.5 + i * 0.55, ease: [0.16, 1, 0.3, 1] }}
+                        />
+                      </div>
+                    )}
                   </div>
                   <h3 className="font-semibold text-white mb-2">{s.title}</h3>
                   <p className="text-zinc-400 text-sm leading-relaxed">{s.desc}</p>
@@ -736,11 +799,7 @@ export default function Home() {
           </div>
 
           <Reveal delay={0.2}>
-            <div className="mt-14 bg-zinc-950 border border-white/8 rounded-2xl p-5 font-mono text-[13px] text-zinc-300 overflow-x-auto">
-              <span className="text-zinc-600">{"<!-- Toàn bộ phần tích hợp -->"}</span>
-              <br />
-              <span className="text-cyan-300">{"<script"}</span> src=<span className="text-emerald-300">&quot;https://chatai.vn/widget.js&quot;</span> data-key=<span className="text-emerald-300">&quot;chatai_pk_...&quot;</span> async<span className="text-cyan-300">{"></script>"}</span>
-            </div>
+            <EmbedSnippet />
           </Reveal>
         </div>
       </section>
@@ -834,7 +893,9 @@ export default function Home() {
       {/* ---------- Footer ---------- */}
       <footer className="border-t border-white/5 py-10">
         <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <LogoWordmark size={24} textCls="text-base" />
+          <Link href="/" aria-label="Về trang chủ ChatAI">
+            <LogoWordmark size={24} textCls="text-base" />
+          </Link>
           <p className="text-sm text-zinc-600">© 2026 ChatAI Platform</p>
         </div>
       </footer>

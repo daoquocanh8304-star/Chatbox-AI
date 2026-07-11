@@ -27,23 +27,40 @@ export type CreateOrderResult =
     }
   | { success: false; error: string };
 
+export type QuoteOrderResult =
+  | { success: true; amount: number; items_summary: string; customer_name: string; customer_phone: string }
+  | { success: false; error: string };
+
 function genOrderCode(): string {
   const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
   const time = Date.now().toString(36).slice(-4).toUpperCase();
   return `DH-${time}${rand}`;
 }
 
-export async function createOrderFromChat(
+interface PricedOrder {
+  name: string;
+  phone: string;
+  amount: number;
+  itemsSummary: string;
+  wanted: Map<string, number>;
+  found: Map<string, { id: string; name: string; price: number; stock: number | null }>;
+}
+
+/**
+ * Kiểm tra + định giá đơn từ DB (nguồn giá/tồn kho duy nhất) — KHÔNG ghi gì.
+ * Dùng chung cho cả báo giá (xác nhận) lẫn tạo đơn thật.
+ */
+async function priceOrder(
   shopId: string,
   input: CreateOrderInput
-): Promise<CreateOrderResult> {
+): Promise<{ ok: true; data: PricedOrder } | { ok: false; error: string }> {
   const name = input.customer_name?.trim();
   const phone = input.customer_phone?.trim();
-  if (!name) return { success: false, error: "Thiếu tên khách hàng" };
+  if (!name) return { ok: false, error: "Thiếu tên khách hàng" };
   if (!phone || !/^[0-9+\s.-]{8,15}$/.test(phone))
-    return { success: false, error: "Số điện thoại không hợp lệ" };
+    return { ok: false, error: "Số điện thoại không hợp lệ" };
   if (!Array.isArray(input.items) || input.items.length === 0)
-    return { success: false, error: "Đơn hàng chưa có sản phẩm nào" };
+    return { ok: false, error: "Đơn hàng chưa có sản phẩm nào" };
 
   // Chuẩn hoá items: gộp trùng mã, chặn số lượng bất thường
   const wanted = new Map<string, number>();
@@ -51,10 +68,10 @@ export async function createOrderFromChat(
     const id = it.product_id?.trim();
     const qty = Math.floor(Number(it.quantity));
     if (!id || !Number.isFinite(qty) || qty < 1) continue;
-    if (qty > 20) return { success: false, error: `Số lượng ${qty} cho "${id}" quá lớn (tối đa 20/sản phẩm)` };
+    if (qty > 20) return { ok: false, error: `Số lượng ${qty} cho "${id}" quá lớn (tối đa 20/sản phẩm)` };
     wanted.set(id, (wanted.get(id) ?? 0) + qty);
   }
-  if (wanted.size === 0) return { success: false, error: "Danh sách sản phẩm không hợp lệ" };
+  if (wanted.size === 0) return { ok: false, error: "Danh sách sản phẩm không hợp lệ" };
 
   // Đọc sản phẩm THẬT từ DB (đúng cửa hàng) — nguồn giá duy nhất
   const { data: products, error: pErr } = await supabaseAdmin
@@ -62,17 +79,17 @@ export async function createOrderFromChat(
     .select("id, name, price, stock")
     .eq("shop_id", shopId)
     .in("id", [...wanted.keys()]);
-  if (pErr) return { success: false, error: pErr.message };
+  if (pErr) return { ok: false, error: pErr.message };
 
   const found = new Map((products ?? []).map((p) => [p.id, p]));
   const missing = [...wanted.keys()].filter((id) => !found.has(id));
   if (missing.length)
-    return { success: false, error: `Không tìm thấy sản phẩm: ${missing.join(", ")}. Hãy dùng đúng Mã sản phẩm trong danh sách.` };
+    return { ok: false, error: `Không tìm thấy sản phẩm: ${missing.join(", ")}. Hãy dùng đúng Mã sản phẩm trong danh sách.` };
 
   const short = [...wanted.entries()].find(([id, qty]) => (found.get(id)!.stock ?? 0) < qty);
   if (short) {
     const p = found.get(short[0])!;
-    return { success: false, error: `"${p.name}" chỉ còn ${p.stock} sản phẩm, không đủ số lượng ${short[1]}` };
+    return { ok: false, error: `"${p.name}" chỉ còn ${p.stock} sản phẩm, không đủ số lượng ${short[1]}` };
   }
 
   // Tính tiền + mô tả đơn
@@ -83,7 +100,27 @@ export async function createOrderFromChat(
     amount += p.price * qty;
     parts.push(`${p.name} (${id}) x${qty}`);
   }
-  const itemsSummary = parts.join(", ");
+  return { ok: true, data: { name, phone, amount, itemsSummary: parts.join(", "), wanted, found } };
+}
+
+/** Chỉ BÁO GIÁ đơn để khách xác nhận — không ghi vào DB. */
+export async function quoteOrderFromChat(
+  shopId: string,
+  input: CreateOrderInput
+): Promise<QuoteOrderResult> {
+  const priced = await priceOrder(shopId, input);
+  if (!priced.ok) return { success: false, error: priced.error };
+  const { name, phone, amount, itemsSummary } = priced.data;
+  return { success: true, amount, items_summary: itemsSummary, customer_name: name, customer_phone: phone };
+}
+
+export async function createOrderFromChat(
+  shopId: string,
+  input: CreateOrderInput
+): Promise<CreateOrderResult> {
+  const priced = await priceOrder(shopId, input);
+  if (!priced.ok) return { success: false, error: priced.error };
+  const { name, phone, amount, itemsSummary, wanted, found } = priced.data;
 
   // Ghi đơn hàng
   const orderCode = genOrderCode();

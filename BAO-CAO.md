@@ -107,7 +107,7 @@ AI đọc **100% dữ liệu sống từ database**, tách riêng theo từng c�
 | `orders` | Đơn hàng | ✅ `shop_id` |
 | `ai_usage` | Bộ đếm tin nhắn AI theo tháng (áp hạn mức gói) | ✅ `shop_id` |
 
-Ngoài ra bảng `users` có cột `plan` (`free`/`pro`) — gói dịch vụ gắn với tài khoản.
+Ngoài ra bảng `users` có cột `plan` (`free`/`pro`) — gói dịch vụ gắn với tài khoản; và các cột hồ sơ liên hệ `company`, `phone`, `address`, `avatar` (ảnh đại diện lưu dạng data-URL JPEG 256×256 đã crop phía client, ~30–50KB) phục vụ trang **Hồ sơ**.
 
 Toàn bộ định nghĩa nằm ở `BACKEND/db/schema.sql`, chạy một lần trong Supabase SQL Editor.
 
@@ -149,6 +149,7 @@ Các lỗ hổng phát hiện khi rà soát và cách xử lý:
 - **`/api/chat` bắt buộc định danh cửa hàng**: qua khóa nhúng (widget) hoặc JWT + quyền sở hữu shop (preview). Bỏ fallback "lấy cấu hình đầu tiên trong DB" vốn rò rỉ dữ liệu tenant khác.
 - **Rate limiting in-memory**: chat 30 lượt/shop/phút + 15 lượt/IP/phút; login 10 lượt/IP/phút; đăng ký 5 lượt/IP/phút — chống brute-force và spam đốt token AI.
 - **JWT_SECRET bắt buộc ở production** (không còn secret mặc định hardcode); **escape chuỗi tìm kiếm** trước khi nối vào filter PostgREST (chống filter injection); luồng widget chỉ chấp nhận khóa công khai `pk_`.
+- **Chặn truy cập trang cần đăng nhập ngay từ server** (`proxy.ts` — tên mới của middleware trong Next.js 16): gõ thẳng `/dashboard` hay `/chon-cua-hang` khi chưa đăng nhập sẽ bị xác minh JWT trong cookie httpOnly và chuyển về trang chủ kèm mở sẵn modal đăng nhập — trước đây giao diện dashboard vẫn render (dữ liệu trống vì API trả 401) gây sai luồng. Luồng chuẩn hoá: **website → đăng nhập → chọn cửa hàng → dashboard**; hai nút đăng xuất (dashboard và trang chọn cửa hàng) cũng được đồng bộ về cùng một quy trình: gọi API xoá cookie phiên → xoá token phía client → về trang chủ.
 
 ### 6.7. RAG-lite — chọn lọc kiến thức trước khi hỏi AI
 - Thay vì nhồi **toàn bộ** danh mục sản phẩm vào system prompt, hệ thống chấm điểm sản phẩm theo mức khớp từ khóa (đã chuẩn hoá bỏ dấu tiếng Việt) với câu hỏi mới nhất của khách, chỉ đưa tối đa 15 sản phẩm liên quan nhất vào prompt.
@@ -178,8 +179,31 @@ Các lỗ hổng phát hiện khi rà soát và cách xử lý:
   2. Tạo đơn (`orders`, kênh `chatbot`, mã đơn `DH-xxxx`), trừ tồn kho;
   3. Tạo/cập nhật hồ sơ khách hàng theo SĐT (`customers`: tổng đơn, tổng chi);
   4. Trả kết quả cho AI viết câu xác nhận kèm mã đơn — tất cả trong một luồng streaming.
-- An toàn: system prompt buộc AI hỏi đủ thông tin và được khách xác nhận mới gọi hàm; server tự kiểm tra lại (SĐT hợp lệ, mã SP tồn tại, đủ kho, chặn số lượng bất thường) — **AI đề xuất, server quyết định**.
+- **Chốt chặn xác nhận 2 bước phía server (không tin mỗi prompt):** vì mô hình đôi khi gọi hàm quá sớm, server tách phần *định giá* (`quoteOrderFromChat`) khỏi phần *ghi đơn* (`createOrderFromChat`). Khi AI gọi `create_order`, đơn CHỈ được ghi khi **cả hai** đúng: (a) AI đã tóm tắt đơn & hỏi xác nhận ở một lượt trước, và (b) tin nhắn mới nhất của khách là câu **đồng ý** gọn. Chưa đủ → server trả `needs_confirmation` (đã đủ tên/SĐT, chờ khách đồng ý) hoặc `needs_customer_info` (khách mới bày tỏ muốn mua → hướng AI hỏi ý định lên đơn trước rồi mới xin tên/SĐT), kèm bản tóm tắt tổng tiền tính từ DB để AI hỏi lại — **KHÔNG ghi đơn**.
+- **Trình tự chốt đơn bắt buộc, mỗi lượt hỏi một việc:** (1) hỏi khách có muốn lên đơn → (2) xin tên rồi SĐT → (3) tóm tắt đơn + tổng tiền + hỏi xác nhận → (4) khách đồng ý mới tạo. Text lượt đầu được đệm lại (buffer) để tránh AI "tự hỏi một tràng rồi tự trả lời" (nhân đôi câu trả lời).
+- **An toàn kỹ thuật:** server kiểm tra lại (SĐT hợp lệ, mã SP tồn tại, đủ kho, chặn số lượng bất thường); giá/tổng tiền luôn tính từ DB, không tin số mô hình sinh ra — **AI đề xuất, server quyết định**.
 - **Lý do:** chatbot không chỉ *tư vấn* mà *tạo ra giao dịch* — khép kín chu trình bán hàng ngay trong hội thoại, là khác biệt lớn so với chatbot hỏi-đáp thông thường.
+
+### 6.11. Giao diện quản trị & biểu đồ tự dựng theo chuẩn thực tế
+- **Biểu đồ dashboard/báo cáo vẽ SVG thủ công** (không dùng thư viện nặng): đường xu hướng nội suy *monotone cubic* để không "vọt" xuống dưới 0 ở các đỉnh nhọn, dùng **một trục Y chung** (không dual-axis) kèm nhãn giá trị, cột "tin nhắn" làm nền ngữ cảnh + đường "hội thoại" là chính, hover **crosshair + tooltip** số liệu chính xác; biểu đồ theo giờ tô đậm giờ cao điểm; vòng tỷ lệ chốt đơn. Mọi chuyển động tôn trọng `prefers-reduced-motion`.
+- **Dropdown chống bị che bằng React Portal:** các menu (chọn cửa hàng, đổi trạng thái đơn, nâng loại khách...) render ra `document.body` với định vị `fixed` tính từ nút và **tự lật lên/xuống** — không bị khung bảng hay thẻ cha (vốn tạo *stacking context* do transform) cắt mất.
+- **Hệ thiết kế thống nhất** dark-first, tông xanh dương→cyan cùng ngôn ngữ với trang landing; trang *Chọn cửa hàng* căn giữa lưới, **tối đa 5 cửa hàng/hàng** rồi tự xuống hàng và vẫn căn giữa.
+- **Lý do:** giao diện quản trị chỉn chu, đọc số liệu rõ ràng và không lỗi che khuất là yêu cầu thực tế của một sản phẩm SaaS — thể hiện sự đầu tư cho trải nghiệm người dùng, không chỉ chạy được chức năng.
+
+### 6.12. Hồ sơ tài khoản & đổi mật khẩu
+
+- Trang **Hồ sơ** (`/dashboard/ho-so`, mở từ menu avatar ở header, không nằm ở sidebar) cho chủ tài khoản sửa tên, công ty, SĐT, địa chỉ, email, ảnh đại diện (`PATCH /api/auth/profile`) và đổi mật khẩu riêng (`POST /api/auth/change-password`).
+- **Đổi email** được coi là đổi định danh đăng nhập nên kiểm tra định dạng + đảm bảo email mới **chưa được tài khoản khác dùng** trước khi ghi.
+- **Đổi mật khẩu** yêu cầu xác minh đúng mật khẩu hiện tại (`verifyPassword` so với hash cũ) trước khi hash mật khẩu mới (bcrypt) và ghi đè; có **rate limit 10 lần/phút/IP** để chống dò mật khẩu.
+- **Ảnh đại diện** chỉ nhận data-URL ảnh (`jpeg/png/webp`) đã crop sẵn phía client, chặn payload > 400KB để tránh phình bảng `users`.
+- **Lý do:** tách hồ sơ cá nhân khỏi cấu hình cửa hàng (vốn theo `shop_id`) vì đây là thông tin gắn với *tài khoản*, dùng chung cho mọi cửa hàng của người quản trị.
+
+### 6.13. Quản lý chi tiết khách hàng & đơn hàng theo bản ghi
+
+- `PATCH /api/customers/[id]` — chủ shop đổi phân loại khách (`Mới` / `Thường xuyên` / `VIP`) thủ công dựa trên số đơn + chi tiêu hiển thị trên bảng (khách hàng do AI tạo qua chốt đơn mặc định gắn nhãn `Mới`).
+- `PATCH /api/orders/[id]` — chủ shop đổi trạng thái đơn (`pending` → `shipping` → `completed`, hoặc `cancelled`).
+- Cả hai endpoint đều **xác minh quyền sở hữu cửa hàng** (`assertShopOwner`) trước khi cho sửa: tra `shop_id` của bản ghi rồi đối chiếu với cửa hàng của người đang đăng nhập — chặn một chủ shop sửa dữ liệu của shop khác dù biết `id` bản ghi.
+- **Lý do:** hoàn thiện thao tác quản trị (không chỉ xem danh sách) cho hai bảng nghiệp vụ trung tâm, đồng thời củng cố mô hình multi-tenant ở tầng API chi tiết (không chỉ ở API danh sách).
 
 ---
 
@@ -196,7 +220,8 @@ Các lỗ hổng phát hiện khi rà soát và cách xử lý:
 | Sản phẩm | Danh mục theo cửa hàng, thêm sản phẩm |
 | Cài đặt cửa hàng | Thông tin, 5 nhóm chính sách, khuyến mãi, FAQ (AI đọc) |
 | Hội thoại | Hộp thư theo cửa hàng, đổi trạng thái, nhân viên trả lời thủ công |
-| Khách hàng / Đơn hàng | Danh sách theo cửa hàng, lọc/tìm kiếm |
+| Khách hàng / Đơn hàng | Danh sách theo cửa hàng, lọc/tìm kiếm; đổi phân loại khách và trạng thái đơn theo từng bản ghi |
+| Hồ sơ tài khoản | Sửa tên/công ty/SĐT/địa chỉ/email/ảnh đại diện; đổi mật khẩu riêng |
 | Báo cáo | Số liệu thật: KPI, biểu đồ, hiệu suất AI, đơn gần đây |
 | Quản lý Tags | Phân bố nhãn khách hàng (số liệu thật) |
 | Danh sách cửa hàng | Tạo / đổi tên / xoá cửa hàng |
@@ -235,7 +260,7 @@ npm run dev            # http://localhost:3001
 npm run web-demo       # http://localhost:4000
 ```
 
-Sau khi đăng nhập lần đầu, hệ thống tự tạo cửa hàng mặc định và seed dữ liệu mẫu.
+Sau khi đăng ký, tài khoản **chưa có cửa hàng nào** — người dùng tự tạo cửa hàng ở trang *Chọn cửa hàng*; mỗi cửa hàng mới bắt đầu với dữ liệu **rỗng** (chủ shop tự nhập sản phẩm/chính sách, đúng thực tế một cửa hàng mới mở). Muốn có sẵn dữ liệu mẫu TechShop để trình diễn thì gọi một lần `POST /api/seed` (yêu cầu đã đăng nhập) — tạo cửa hàng mặc định và nạp sản phẩm/khách hàng/đơn hàng mẫu.
 
 ---
 

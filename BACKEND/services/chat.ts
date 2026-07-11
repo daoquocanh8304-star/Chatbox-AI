@@ -1,6 +1,6 @@
 import Groq from "groq-sdk";
 import type { ShopKnowledge } from "@/BACKEND/services/shop-knowledge";
-import { createOrderFromChat } from "@/BACKEND/services/order-from-chat";
+import { createOrderFromChat, quoteOrderFromChat } from "@/BACKEND/services/order-from-chat";
 
 export interface AIConfig {
   agent_name?: string;
@@ -131,10 +131,14 @@ NGUYÊN TẮC KHÁC:
 - Giá dùng đơn vị "đ" (đồng)
 - Giữ câu trả lời ngắn gọn nhưng đầy đủ thông tin
 
-ĐẶT HÀNG (dùng công cụ create_order):
-- Khi khách muốn MUA, hãy chốt đơn theo trình tự: (1) xác nhận sản phẩm + số lượng, (2) hỏi TÊN và SỐ ĐIỆN THOẠI nếu chưa có, (3) tóm tắt đơn và hỏi khách xác nhận, (4) khách đồng ý rồi MỚI gọi create_order.
-- TUYỆT ĐỐI không gọi create_order khi thiếu tên/SĐT hoặc khách chưa xác nhận rõ ràng.
-- Dùng đúng Mã sản phẩm (vd LP001) trong DANH SÁCH SẢN PHẨM ở trên.
+ĐẶT HÀNG (dùng công cụ create_order) — làm ĐÚNG TRÌNH TỰ, MỖI LƯỢT CHỈ HỎI MỘT VIỆC:
+- Bước 1: Khi khách bày tỏ muốn mua, hãy XÁC NHẬN Ý ĐỊNH trước — hỏi khách có muốn LÊN ĐƠN sản phẩm đó không (kèm tên SP + số lượng). ĐỪNG vội xin tên/SĐT ngay.
+- Bước 2: Khách đồng ý lên đơn → xin TÊN. Có tên rồi → xin SỐ ĐIỆN THOẠI.
+- Bước 3: Có đủ tên + SĐT → TÓM TẮT đơn (sản phẩm, số lượng, tên, SĐT, tổng tiền) và hỏi khách xác nhận lần cuối.
+- Bước 4: Khách trả lời đồng ý → lúc này MỚI gọi create_order.
+- QUY TẮC BẮT BUỘC: Mỗi câu trả lời chỉ hỏi MỘT câu, ngắn gọn. TUYỆT ĐỐI KHÔNG tự đặt câu hỏi rồi tự trả lời thay khách. KHÔNG lặp lại cùng một câu hỏi. KHÔNG gọi create_order khi thiếu tên/SĐT hoặc khách chưa xác nhận.
+- Nếu công cụ trả về "needs_confirmation" hoặc "needs_customer_info": đơn CHƯA được tạo — hãy làm đúng "note"/"summary" mà công cụ trả về; chỉ gọi lại create_order sau khi khách đồng ý.
+- Dùng đúng Mã sản phẩm (vd LP001) trong DANH SÁCH SẢN PHẨM ở trên. Không tự bịa giá/tổng tiền — chờ công cụ báo số chính xác.
 - Sau khi tạo đơn thành công: báo khách MÃ ĐƠN, tổng tiền, và lời cảm ơn. Nếu thất bại: giải thích lý do và hướng xử lý (đổi số lượng, liên hệ hotline...).
 
 === FINAL REMINDER — READ BEFORE WRITING YOUR RESPONSE ===
@@ -155,7 +159,7 @@ const ORDER_TOOL = {
   function: {
     name: "create_order",
     description:
-      "Tạo đơn hàng cho khách. CHỈ gọi khi khách đã xác nhận muốn mua VÀ đã cung cấp đủ tên + số điện thoại. Không tự bịa thông tin khách.",
+      "Tạo đơn hàng — CHỈ gọi ở BƯỚC CUỐI, khi đã có đủ tên + số điện thoại + sản phẩm VÀ khách vừa trả lời ĐỒNG Ý xác nhận đơn. TUYỆT ĐỐI không gọi để hỏi thông tin, không gọi khi còn thiếu tên/SĐT, không tự bịa thông tin khách.",
     parameters: {
       type: "object",
       properties: {
@@ -184,6 +188,38 @@ interface PendingToolCall {
   id: string;
   name: string;
   arguments: string;
+}
+
+/* ============================================================
+ * CHỐT CHẶN XÁC NHẬN ĐƠN (không tin mỗi prompt).
+ * Đơn CHỈ được ghi khi cả hai đúng:
+ *  1) AI đã tóm tắt đơn & hỏi xác nhận ở một lượt trước.
+ *  2) Tin nhắn MỚI NHẤT của khách là câu đồng ý gọn.
+ * Nếu chưa đủ → server chỉ báo giá, buộc AI tóm tắt và hỏi lại.
+ * ============================================================ */
+function latestUserText(msgs: Message[]): string {
+  for (let i = msgs.length - 1; i >= 0; i--) if (msgs[i].role === "user") return msgs[i].content ?? "";
+  return "";
+}
+
+// Câu đồng ý ngắn gọn (đa ngôn ngữ cơ bản) — câu dài coi như yêu cầu mới, không phải xác nhận.
+const AFFIRM_RE =
+  /(^|[\s.,!])(đồng ý|dong y|xác nhận|xac nhan|chốt|chot|đặt luôn|đặt đơn|lên đơn|len don|đúng rồi|dung roi|đúng|dung|chuẩn|chuan|ok|oke|okê|okie|okay|vâng|vang|dạ|da|ừ|um|uh|uhm|được|duoc|yes|yeah|yep|sure|confirm|correct)($|[\s.,!?👍✅])/i;
+function isAffirmative(t: string): boolean {
+  const s = (t ?? "").trim();
+  if (!s) return false;
+  if (/👍|✅/.test(s)) return true;
+  if (s.length > 70) return false; // câu dài thường kèm thông tin/yêu cầu mới
+  return AFFIRM_RE.test(` ${s} `);
+}
+
+// AI đã từng tóm tắt đơn & hỏi xác nhận trong vài lượt gần đây chưa?
+function summaryWasAsked(msgs: Message[]): boolean {
+  const cue =
+    /(xác nhận|xac nhan|đồng ý|dong y|đúng không|dung khong|chốt đơn|chot don|đặt đơn|dat don|tổng tiền|tổng cộng|tong cong|xác nhận giúp|bạn.{0,20}(đặt|mua).{0,12}(chứ|nhé|không))/i;
+  return msgs
+    .slice(-6)
+    .some((m) => m.role === "assistant" && cue.test(m.content ?? ""));
 }
 
 export function createChatStream(
@@ -227,11 +263,12 @@ export function createChatStream(
         const toolCalls = new Map<number, PendingToolCall>();
         let firstText = "";
 
+        // Đệm text lượt 1 (CHƯA hiện). Nếu AI lỡ vừa viết vừa gọi công cụ, ta bỏ
+        // đoạn text này để tránh "tự hỏi rồi tự trả lời" nhân đôi; chỉ hiện 1 câu.
         for await (const chunk of stream) {
           const delta = chunk.choices[0]?.delta;
           if (delta?.content) {
             firstText += delta.content;
-            emit(delta.content);
           }
           for (const tc of delta?.tool_calls ?? []) {
             const cur = toolCalls.get(tc.index) ?? { id: "", name: "", arguments: "" };
@@ -242,15 +279,55 @@ export function createChatStream(
           }
         }
 
-        // ---- Nếu AI quyết định tạo đơn: thực thi rồi cho AI trả lời tiếp ----
+        // ---- Nếu AI quyết định tạo đơn: qua CHỐT CHẶN XÁC NHẬN rồi mới ghi ----
         const call = [...toolCalls.values()].find((t) => t.name === "create_order");
         if (call && shopId) {
           let result;
+          let args: Record<string, unknown> | null = null;
           try {
-            const args = JSON.parse(call.arguments || "{}");
-            result = await createOrderFromChat(shopId, args);
+            args = JSON.parse(call.arguments || "{}");
           } catch {
+            args = null;
+          }
+
+          if (!args) {
             result = { success: false as const, error: "Tham số đặt hàng không hợp lệ" };
+          } else {
+            const lastUser = latestUserText(recentMessages);
+            const confirmed = isAffirmative(lastUser) && summaryWasAsked(recentMessages);
+
+            if (confirmed) {
+              // Khách đã đồng ý ở lượt này → ghi đơn thật.
+              result = await createOrderFromChat(shopId, args as unknown as Parameters<typeof createOrderFromChat>[1]);
+            } else {
+              // CHƯA xác nhận → chỉ báo giá, buộc AI tóm tắt & hỏi lại. KHÔNG ghi đơn.
+              const quote = await quoteOrderFromChat(shopId, args as unknown as Parameters<typeof quoteOrderFromChat>[1]);
+              if (quote.success) {
+                // Đã đủ tên + SĐT nhưng khách chưa xác nhận → yêu cầu tóm tắt & hỏi xác nhận.
+                result = {
+                  success: false as const,
+                  needs_confirmation: true,
+                  summary: {
+                    customer_name: quote.customer_name,
+                    customer_phone: quote.customer_phone,
+                    items_summary: quote.items_summary,
+                    amount: quote.amount,
+                  },
+                  note:
+                    "CHƯA tạo đơn. Hãy TÓM TẮT đơn cho khách (từng sản phẩm & số lượng, tên, SĐT, và TỔNG TIỀN ở trên) rồi hỏi khách xác nhận rõ ràng (ví dụ: 'Bạn xác nhận đặt đơn này nhé?'). Chỉ khi khách trả lời đồng ý ở lượt kế tiếp thì mới gọi lại create_order.",
+                };
+              } else if (/tên|điện thoại|sđt|so dien thoai|khách hàng/i.test(quote.error)) {
+                // Khách mới bày tỏ muốn mua nhưng chưa cho tên/SĐT → hỏi ý định trước, đừng dồn dập.
+                result = {
+                  success: false as const,
+                  needs_customer_info: true,
+                  note:
+                    "CHƯA tạo đơn. Khách vừa bày tỏ muốn mua nhưng CHƯA cung cấp tên/SĐT. TRƯỚC TIÊN hãy hỏi khách có muốn LÊN ĐƠN sản phẩm này không (nêu tên SP + số lượng). Nếu khách đồng ý thì mới xin TÊN, rồi xin SĐT — mỗi lượt CHỈ hỏi MỘT việc, ngắn gọn, KHÔNG tự hỏi tự trả lời.",
+                };
+              } else {
+                result = quote; // lỗi kiểm kho / sai mã SP → để AI báo khách và xử lý
+              }
+            }
           }
 
           // Lượt 2: đưa kết quả tạo đơn cho AI viết câu trả lời cuối (stream tiếp)
@@ -261,7 +338,7 @@ export function createChatStream(
               ...baseMessages,
               {
                 role: "assistant",
-                content: firstText || null,
+                content: null,
                 tool_calls: [
                   {
                     id: call.id || "call_order",
@@ -285,6 +362,9 @@ export function createChatStream(
             const text = chunk.choices[0]?.delta?.content ?? "";
             if (text) emit(text);
           }
+        } else if (firstText) {
+          // Không có lời gọi công cụ → hiện câu trả lời thường (đã đệm ở lượt 1).
+          emit(firstText);
         }
 
         controller.enqueue(encoder.encode("data: [DONE]\n\n"));

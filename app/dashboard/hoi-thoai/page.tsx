@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useShop } from "@/FRONTEND/context/ShopContext";
+import { Badge, EmptyState, Ic } from "@/FRONTEND/components/ui/kit";
 
 interface DBMessage {
   role: "user" | "assistant";
@@ -29,13 +30,21 @@ const STATUS_MAP: Record<string, string> = {
   "Chuyển nhân viên": "handoff",
 };
 
-const STATUS_CONFIG: Record<string, { label: string; cls: string }> = {
-  resolved: { label: "Đã giải quyết", cls: "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400" },
-  pending: { label: "Đang xử lý", cls: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-400" },
-  handoff: { label: "Chuyển nhân viên", cls: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400" },
+type Tone = "cyan" | "green" | "yellow" | "red" | "blue" | "neutral";
+const STATUS_CONFIG: Record<string, { label: string; tone: Tone }> = {
+  resolved: { label: "Đã giải quyết", tone: "green" },
+  pending: { label: "Đang xử lý", tone: "yellow" },
+  handoff: { label: "Chuyển nhân viên", tone: "red" },
 };
 
 const CHANNEL_ICONS: Record<string, string> = { website: "🌐", zalo: "💙", facebook: "📘" };
+
+const IC = {
+  search: (<><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></>),
+  check: <polyline points="20 6 9 17 4 12" />,
+  send: (<><line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" /></>),
+  chat: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
+};
 
 function relativeTime(dateStr: string) {
   const diff = (Date.now() - new Date(dateStr).getTime()) / 1000;
@@ -127,125 +136,135 @@ export default function HoiThoai() {
   }
 
   return (
-    <div className="h-[calc(100vh-72px)] flex overflow-hidden">
-      {/* Sidebar */}
-      <div className="w-[320px] flex-shrink-0 bg-white dark:bg-gray-800 border-r border-gray-100 dark:border-gray-700 flex flex-col">
-        <div className="p-3 border-b border-gray-100 dark:border-gray-700">
-          <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-700 rounded-lg px-3 py-2">
-            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
+    <div className="h-[calc(100vh-140px)] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-white/10 dark:bg-white/[0.02] dark:shadow-none flex">
+      {/* Inbox */}
+      <div className="flex w-[320px] flex-shrink-0 flex-col border-r border-gray-100 dark:border-white/8">
+        <div className="p-3">
+          <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 transition focus-within:border-cyan-400/40 focus-within:ring-2 focus-within:ring-cyan-400/20 dark:border-white/10 dark:bg-white/[0.03]">
+            <Ic d={IC.search} size={14} className="text-gray-400" />
             <input type="text" value={search} onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm khách hàng, nội dung..."
-              className="flex-1 bg-transparent text-xs outline-none text-gray-700 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500" />
+              className="flex-1 bg-transparent text-xs text-gray-700 outline-none placeholder-gray-400 dark:text-gray-200 dark:placeholder-gray-500" />
           </div>
         </div>
 
-        <div className="flex border-b border-gray-100 dark:border-gray-700 overflow-x-auto">
+        <div className="flex gap-1 overflow-x-auto px-3 pb-2 no-scrollbar">
           {STATUS_TABS.map((t) => (
             <button key={t} onClick={() => setTab(t)}
-              className={`px-3 py-2.5 text-[11px] font-medium whitespace-nowrap transition-colors border-b-2 ${tab === t ? "border-blue-600 text-blue-700 dark:text-blue-400" : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"}`}>
+              className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-medium transition-all ${
+                tab === t
+                  ? "bg-gradient-to-r from-blue-500 to-cyan-400 text-white shadow-sm shadow-cyan-500/20"
+                  : "text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"
+              }`}>
               {t}
             </button>
           ))}
         </div>
 
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto border-t border-gray-100 dark:border-white/8">
           {loading ? (
-            <div className="p-8 text-center text-gray-400 text-xs">Đang tải...</div>
-          ) : conversations.length === 0 ? (
-            <div className="text-center py-12 text-gray-400 dark:text-gray-500">
-              <p className="text-2xl mb-2">💬</p>
-              <p className="text-sm">Chưa có hội thoại nào</p>
+            <div className="space-y-2 p-3">
+              {[0, 1, 2, 3].map((i) => <div key={i} className="shimmer-track h-16 rounded-xl bg-gray-100 dark:bg-white/[0.04]" />)}
             </div>
-          ) : conversations.map((c) => (
-            <button key={c.id} onClick={() => setSelected(c.id)}
-              className={`w-full px-4 py-3.5 flex items-start gap-3 text-left border-b border-gray-50 dark:border-gray-700 transition-colors ${selected === c.id ? "bg-blue-50 dark:bg-blue-900/20" : "hover:bg-gray-50 dark:hover:bg-gray-700/50"}`}>
-              <div className="w-9 h-9 rounded-full bg-purple-100 dark:bg-purple-900/50 flex items-center justify-center text-purple-700 dark:text-purple-300 font-bold text-sm flex-shrink-0">
-                {c.customer_name.charAt(0).toUpperCase()}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between mb-0.5">
-                  <span className="font-medium text-gray-900 dark:text-white text-xs truncate">{c.customer_name}</span>
-                  <span className="text-[10px] text-gray-400 dark:text-gray-500 flex-shrink-0 ml-2">{relativeTime(c.updated_at)}</span>
+          ) : conversations.length === 0 ? (
+            <EmptyState icon={<Ic d={IC.chat} size={24} />} title="Chưa có hội thoại nào" />
+          ) : conversations.map((c) => {
+            const active = selected === c.id;
+            const s = STATUS_CONFIG[c.status] ?? STATUS_CONFIG.pending;
+            return (
+              <button key={c.id} onClick={() => setSelected(c.id)}
+                className={`relative flex w-full items-start gap-3 border-b border-gray-50 px-4 py-3.5 text-left transition-colors dark:border-white/[0.06] ${
+                  active ? "bg-cyan-50/60 dark:bg-cyan-400/[0.06]" : "hover:bg-gray-50 dark:hover:bg-white/[0.03]"
+                }`}>
+                {active && <span aria-hidden className="absolute left-0 top-2 bottom-2 w-0.5 rounded-full bg-gradient-to-b from-blue-400 to-cyan-300" />}
+                <div className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 text-sm font-bold text-white shadow-sm shadow-cyan-500/20">
+                  {c.customer_name.charAt(0).toUpperCase()}
                 </div>
-                <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">{getLastMsg(c)}</p>
-                <div className="flex items-center gap-1.5 mt-1">
-                  <span className="text-[10px]">{CHANNEL_ICONS[c.channel] ?? "🌐"}</span>
-                  <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full ${(STATUS_CONFIG[c.status] ?? STATUS_CONFIG.pending).cls}`}>
-                    {(STATUS_CONFIG[c.status] ?? STATUS_CONFIG.pending).label}
-                  </span>
+                <div className="min-w-0 flex-1">
+                  <div className="mb-0.5 flex items-center justify-between">
+                    <span className="truncate text-xs font-medium text-gray-900 dark:text-white">{c.customer_name}</span>
+                    <span className="ml-2 flex-shrink-0 text-[10px] text-gray-400 dark:text-gray-500">{relativeTime(c.updated_at)}</span>
+                  </div>
+                  <p className="truncate text-[11px] text-gray-500 dark:text-gray-400">{getLastMsg(c)}</p>
+                  <div className="mt-1.5 flex items-center gap-1.5">
+                    <span className="text-[10px]">{CHANNEL_ICONS[c.channel] ?? "🌐"}</span>
+                    <Badge tone={s.tone}>{s.label}</Badge>
+                  </div>
                 </div>
-              </div>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Detail */}
-      <div className="flex-1 flex flex-col bg-gray-50 dark:bg-gray-900 overflow-hidden">
+      <div className="flex flex-1 flex-col overflow-hidden bg-gray-50/50 dark:bg-transparent">
         {selectedConv ? (
           <>
-            <div className="bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700 px-5 py-3.5 flex items-center justify-between">
+            <div className="flex items-center justify-between border-b border-gray-100 bg-white/60 px-5 py-3.5 backdrop-blur dark:border-white/8 dark:bg-white/[0.02]">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-purple-100 dark:bg-purple-900/50 flex items-center justify-center text-purple-700 dark:text-purple-300 font-bold text-sm">
+                <div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 text-sm font-bold text-white shadow-sm shadow-cyan-500/20">
                   {selectedConv.customer_name.charAt(0).toUpperCase()}
                 </div>
                 <div>
-                  <p className="font-semibold text-gray-900 dark:text-white text-sm">{selectedConv.customer_name}</p>
-                  <p className="text-gray-400 dark:text-gray-500 text-[11px]">
+                  <p className="text-sm font-semibold text-gray-900 dark:text-white">{selectedConv.customer_name}</p>
+                  <p className="text-[11px] text-gray-400 dark:text-gray-500">
                     {selectedConv.customer_phone ?? "Ẩn danh"} · ID: {selectedConv.id.slice(0, 8)}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className={`text-[11px] font-medium px-2.5 py-1 rounded-full ${(STATUS_CONFIG[selectedConv.status] ?? STATUS_CONFIG.pending).cls}`}>
+                <Badge tone={(STATUS_CONFIG[selectedConv.status] ?? STATUS_CONFIG.pending).tone} className="px-2.5 py-1 text-[11px]">
                   {(STATUS_CONFIG[selectedConv.status] ?? STATUS_CONFIG.pending).label}
-                </span>
+                </Badge>
                 {selectedConv.status === "pending" && (
                   <button onClick={() => updateStatus(selectedConv.id, "resolved")}
-                    className="text-xs border border-green-200 dark:border-green-700 text-green-600 dark:text-green-400 px-3 py-1.5 rounded-lg hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors">
-                    Đánh dấu đã giải quyết
+                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-600 transition hover:bg-emerald-100 active:scale-95 dark:bg-emerald-400/10 dark:text-emerald-300 dark:hover:bg-emerald-400/15">
+                    <Ic d={IC.check} size={13} />
+                    Đã giải quyết
                   </button>
                 )}
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5 space-y-3">
+            <div className="flex-1 space-y-3 overflow-y-auto p-5">
               {selectedConv.messages.length === 0 ? (
-                <div className="text-center text-gray-400 text-sm py-8">Chưa có tin nhắn trong hội thoại này</div>
+                <div className="py-8 text-center text-sm text-gray-400">Chưa có tin nhắn trong hội thoại này</div>
               ) : selectedConv.messages.map((msg, i) => (
                 <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                   {msg.role === "assistant" && (
-                    <div className={`w-7 h-7 rounded-full flex items-center justify-center text-white text-[10px] font-bold mr-2 mt-1 flex-shrink-0 ${msg.staff ? "bg-emerald-600" : "bg-blue-600"}`}>
+                    <div className={`mr-2 mt-1 grid h-7 w-7 flex-shrink-0 place-items-center rounded-full text-[10px] font-bold text-white ${msg.staff ? "bg-emerald-500" : "bg-gradient-to-br from-blue-500 to-cyan-400"}`}>
                       {msg.staff ? "NV" : "AI"}
                     </div>
                   )}
-                  <div className={`max-w-sm px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${msg.role === "user" ? "bg-blue-600 text-white rounded-tr-sm" : msg.staff ? "bg-emerald-50 dark:bg-emerald-900/20 text-gray-800 dark:text-gray-200 border border-emerald-100 dark:border-emerald-800 rounded-tl-sm" : "bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 shadow-sm border border-gray-100 dark:border-gray-700 rounded-tl-sm"}`}>
-                    {msg.staff && <span className="block text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 mb-0.5">Nhân viên</span>}
+                  <div className={`max-w-sm whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                    msg.role === "user"
+                      ? "rounded-tr-sm bg-gradient-to-br from-blue-600 to-blue-500 text-white shadow-sm shadow-blue-500/20"
+                      : msg.staff
+                        ? "rounded-tl-sm border border-emerald-200 bg-emerald-50 text-gray-800 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-gray-100"
+                        : "rounded-tl-sm border border-gray-100 bg-white text-gray-800 shadow-sm dark:border-white/10 dark:bg-white/[0.05] dark:text-gray-100"
+                  }`}>
+                    {msg.staff && <span className="mb-0.5 block text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">Nhân viên</span>}
                     {msg.content}
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="bg-white dark:bg-gray-800 border-t border-gray-100 dark:border-gray-700 p-3 flex items-center gap-2">
+            <div className="flex items-center gap-2 border-t border-gray-100 bg-white/60 p-3 backdrop-blur dark:border-white/8 dark:bg-white/[0.02]">
               <input type="text" value={reply} onChange={(e) => setReply(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendReply(); } }}
                 placeholder="Trả lời thủ công với vai trò nhân viên..." disabled={sending}
-                className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-full px-4 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-200 dark:focus:ring-blue-800 transition-all text-gray-800 dark:text-gray-200 placeholder-gray-400 disabled:opacity-60" />
+                className="flex-1 rounded-full border border-gray-200 bg-gray-100 px-4 py-2.5 text-sm text-gray-800 outline-none transition placeholder-gray-400 focus:border-cyan-400/40 focus:bg-white focus:ring-2 focus:ring-cyan-400/20 disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.04] dark:text-gray-200 dark:focus:bg-white/[0.06]" />
               <button onClick={sendReply} disabled={sending || !reply.trim()}
-                className="w-9 h-9 bg-blue-600 rounded-full flex items-center justify-center text-white hover:bg-blue-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed shrink-0">
-                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" />
-                </svg>
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 text-white shadow-lg shadow-cyan-500/25 transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40">
+                <Ic d={IC.send} size={15} />
               </button>
             </div>
           </>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-gray-400 dark:text-gray-500">
-            <div className="text-center">
-              <p className="text-4xl mb-3">💬</p>
-              <p className="text-sm">Chọn một hội thoại để xem</p>
-            </div>
+          <div className="flex flex-1 items-center justify-center">
+            <EmptyState icon={<Ic d={IC.chat} size={26} />} title="Chọn một hội thoại để xem" desc="Danh sách hội thoại của cửa hàng nằm ở cột bên trái." />
           </div>
         )}
       </div>

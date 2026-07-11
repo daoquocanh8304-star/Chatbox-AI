@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
 
   let query = supabaseAdmin
     .from("products")
-    .select("id, name, category, price, original_price, stock, discount, warranty, specs, tags, created_at")
+    .select("id, name, category, price, original_price, stock, discount, warranty, description, specs, tags, created_at")
     .eq("shop_id", shopId)
     .order("created_at", { ascending: false });
 

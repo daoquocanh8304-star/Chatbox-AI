@@ -20,9 +20,23 @@ async function seedShopSettings(shopId: string, settings: ShopSettings) {
 }
 
 /**
+ * Liệt kê cửa hàng của một tài khoản — KHÔNG tự tạo gì cả.
+ * Tài khoản mới đăng ký sẽ có 0 cửa hàng và phải tự tạo ở trang "Chọn cửa hàng".
+ */
+export async function listShops(userId: string): Promise<Shop[]> {
+  const { data } = await supabaseAdmin
+    .from("shops")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: true });
+  return (data ?? []) as Shop[];
+}
+
+/**
  * Lấy danh sách cửa hàng của một tài khoản.
  * Nếu chưa có cửa hàng nào → tạo "Cửa hàng của tôi" và DỜI dữ liệu cũ
  * (ai_config / api_keys / conversations chưa gắn shop_id) vào cửa hàng đó.
+ * Chỉ dùng cho tác vụ migration dữ liệu cũ — KHÔNG dùng cho luồng đăng nhập thường.
  */
 export async function getOrCreateShops(userId: string): Promise<Shop[]> {
   const { data: shops } = await supabaseAdmin

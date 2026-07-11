@@ -15,12 +15,13 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [theme, setTheme] = useState<Theme>("light");
+  // Mặc định dark để đồng bộ tông với landing page; người dùng vẫn đổi được.
+  const [theme, setTheme] = useState<Theme>("dark");
   const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme") as Theme | null;
-    setTheme(savedTheme || "light");
+    setTheme(savedTheme || "dark");
     setIsInitialized(true);
   }, []);
 

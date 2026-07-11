@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import { useSidebar } from "@/FRONTEND/context/SidebarContext";
 import {
   ChevronDownIcon,
@@ -20,7 +21,7 @@ import {
   BoxIcon,
   LockIcon,
 } from "@/FRONTEND/icons/index";
-import SidebarWidget from "./SidebarWidget";
+import { LogoMark } from "@/FRONTEND/components/common/BrandLogo";
 import SidebarShopWidget from "./SidebarShopWidget";
 
 type NavItem = {
@@ -34,109 +35,57 @@ const navSections: { label: string; items: NavItem[] }[] = [
   {
     label: "Tổng quan",
     items: [
-      {
-        icon: <GridIcon />,
-        name: "Trang chủ",
-        path: "/dashboard",
-      },
-      {
-        icon: <PieChartIcon />,
-        name: "Báo cáo",
-        path: "/dashboard/bao-cao",
-      },
+      { icon: <GridIcon />, name: "Trang chủ", path: "/dashboard" },
+      { icon: <PieChartIcon />, name: "Báo cáo", path: "/dashboard/bao-cao" },
     ],
   },
   {
     label: "Trung tâm AI",
     items: [
-      {
-        icon: <ChatIcon />,
-        name: "Hội thoại",
-        path: "/dashboard/hoi-thoai",
-      },
-      {
-        icon: <BoltIcon />,
-        name: "Nhân viên AI",
-        path: "/dashboard/nhan-vien-ai",
-      },
-      {
-        icon: <BoxCubeIcon />,
-        name: "AI Landing Pages",
-        path: "/dashboard/ai-landing-pages",
-      },
-      {
-        icon: <PlugInIcon />,
-        name: "AI Website",
-        path: "/dashboard/ai-website",
-      },
+      { icon: <ChatIcon />, name: "Hội thoại", path: "/dashboard/hoi-thoai" },
+      { icon: <BoltIcon />, name: "Nhân viên AI", path: "/dashboard/nhan-vien-ai" },
+      { icon: <BoxCubeIcon />, name: "AI Landing Pages", path: "/dashboard/ai-landing-pages" },
+      { icon: <PlugInIcon />, name: "AI Website", path: "/dashboard/ai-website" },
     ],
   },
   {
     label: "Quản lý bán hàng",
     items: [
-      {
-        icon: <DollarLineIcon />,
-        name: "Đơn hàng",
-        path: "/dashboard/don-hang",
-      },
-      {
-        icon: <GroupIcon />,
-        name: "Khách hàng",
-        path: "/dashboard/khach-hang",
-      },
-      {
-        icon: <BoxIcon />,
-        name: "Sản phẩm",
-        path: "/dashboard/san-pham",
-      },
+      { icon: <DollarLineIcon />, name: "Đơn hàng", path: "/dashboard/don-hang" },
+      { icon: <GroupIcon />, name: "Khách hàng", path: "/dashboard/khach-hang" },
+      { icon: <BoxIcon />, name: "Sản phẩm", path: "/dashboard/san-pham" },
     ],
   },
   {
     label: "Quản lý cửa hàng",
     items: [
-      {
-        icon: <GridIcon />,
-        name: "Danh sách cửa hàng",
-        path: "/dashboard/cua-hang",
-      },
-      {
-        icon: <ListIcon />,
-        name: "Quản lý Tags",
-        path: "/dashboard/quan-ly-tags",
-      },
-      {
-        icon: <UserCircleIcon />,
-        name: "Nhân viên",
-        path: "/dashboard/nhan-vien",
-      },
-      {
-        icon: <TableIcon />,
-        name: "Cài đặt cửa hàng",
-        path: "/dashboard/cai-dat-cua-hang",
-      },
+      { icon: <GridIcon />, name: "Danh sách cửa hàng", path: "/dashboard/cua-hang" },
+      { icon: <ListIcon />, name: "Quản lý Tags", path: "/dashboard/quan-ly-tags" },
+      { icon: <UserCircleIcon />, name: "Nhân viên", path: "/dashboard/nhan-vien" },
+      { icon: <TableIcon />, name: "Cài đặt cửa hàng", path: "/dashboard/cai-dat-cua-hang" },
     ],
   },
   {
     label: "Cấu hình & Kết nối",
     items: [
-      {
-        icon: <PlugInIcon />,
-        name: "Kết nối đa kênh",
-        path: "/dashboard/ket-noi-da-kenh",
-      },
-      {
-        icon: <LockIcon />,
-        name: "API Keys",
-        path: "/dashboard/api-keys",
-      },
-      {
-        icon: <DollarLineIcon />,
-        name: "Gói dịch vụ",
-        path: "/dashboard/goi-dich-vu",
-      },
+      { icon: <PlugInIcon />, name: "Kết nối đa kênh", path: "/dashboard/ket-noi-da-kenh" },
+      { icon: <LockIcon />, name: "API Keys", path: "/dashboard/api-keys" },
+      { icon: <DollarLineIcon />, name: "Gói dịch vụ", path: "/dashboard/goi-dich-vu" },
     ],
   },
 ];
+
+/* Thanh accent trượt giữa các mục — dùng layoutId để Motion tự animate khi đổi route. */
+function ActiveIndicator() {
+  return (
+    <motion.span
+      layoutId="sidebar-active-bar"
+      aria-hidden
+      className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-full bg-gradient-to-b from-blue-400 to-cyan-300"
+      transition={{ type: "spring", stiffness: 400, damping: 34 }}
+    />
+  );
+}
 
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
@@ -188,7 +137,7 @@ const AppSidebar: React.FC = () => {
             {isExpectedToShow && <span className="menu-item-text">{item.name}</span>}
             {isExpectedToShow && (
               <ChevronDownIcon
-                className={`ml-auto w-5 h-5 transition-transform duration-200 ${isOpen ? "rotate-180 text-brand-500" : ""}`}
+                className={`ml-auto w-5 h-5 transition-transform duration-200 ${isOpen ? "rotate-180 text-cyan-300" : ""}`}
               />
             )}
           </button>
@@ -217,13 +166,17 @@ const AppSidebar: React.FC = () => {
     }
 
     if (item.path) {
+      const active = isActive(item.path);
       return (
         <li key={key}>
           <Link
             href={item.path}
-            className={`menu-item group ${isActive(item.path) ? "menu-item-active" : "menu-item-inactive"}`}
+            className={`menu-item group ${active ? "menu-item-active" : "menu-item-inactive"} ${!isExpectedToShow ? "lg:justify-center" : "lg:justify-start"}`}
           >
-            <span className={isActive(item.path) ? "menu-item-icon-active" : "menu-item-icon-inactive"}>
+            {active && <ActiveIndicator />}
+            <span
+              className={`grid h-6 w-6 place-items-center transition-transform duration-200 group-hover:scale-110 ${active ? "menu-item-icon-active" : "menu-item-icon-inactive"}`}
+            >
               {item.icon}
             </span>
             {isExpectedToShow && <span className="menu-item-text">{item.name}</span>}
@@ -244,39 +197,49 @@ const AppSidebar: React.FC = () => {
       onMouseEnter={() => !isExpanded && setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
+      {/* Quầng sáng cyan mờ ở đỉnh sidebar — gợi lại aurora của landing */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-40 hidden dark:block bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(34,211,238,0.10),transparent_70%)]"
+      />
+
       {/* Logo */}
-      <div className={`py-8 flex ${!isExpectedToShow ? "lg:justify-center" : "justify-start"}`}>
+      <div className={`relative py-8 flex ${!isExpectedToShow ? "lg:justify-center" : "justify-start"}`}>
         <Link href="/dashboard" className="flex items-center gap-2.5">
-          <div className="w-9 h-9 bg-brand-500 rounded-xl flex items-center justify-center flex-shrink-0">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
-          </div>
+          <span className="drop-shadow-[0_4px_14px_rgba(34,211,238,0.25)]">
+            <LogoMark size={36} />
+          </span>
           {isExpectedToShow && (
-            <span className="font-bold text-gray-900 dark:text-white text-lg">ChatAI</span>
+            <span className="font-bold text-gray-900 dark:text-white text-lg tracking-tight">
+              Chat<span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">AI</span>
+            </span>
           )}
         </Link>
       </div>
 
       {/* Nav */}
-      <div className="flex-1 flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
+      <div className="relative flex-1 flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
         <nav className="mb-6">
           <div className="flex flex-col gap-6">
             {navSections.map((section, sectionIdx) => (
-              <div key={section.label}>
-                <h2 className={`mb-3 text-xs uppercase flex leading-[20px] text-gray-400 ${!isExpectedToShow ? "lg:justify-center" : "justify-start"}`}>
+              <motion.div
+                key={section.label}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.04 * sectionIdx, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <h2 className={`mb-3 text-xs uppercase tracking-wider flex leading-[20px] text-gray-400 dark:text-gray-500 ${!isExpectedToShow ? "lg:justify-center" : "justify-start"}`}>
                   {isExpectedToShow ? section.label : <HorizontaLDots />}
                 </h2>
-                <ul className="flex flex-col gap-2">
+                <ul className="flex flex-col gap-1.5">
                   {section.items.map((item, itemIdx) =>
                     renderNavItem(item, sectionIdx, itemIdx)
                   )}
                 </ul>
-              </div>
+              </motion.div>
             ))}
           </div>
         </nav>
-        {isExpectedToShow && <SidebarWidget />}
       </div>
 
       {/* Cửa hàng hiện tại + Đổi cửa hàng / Đăng xuất */}

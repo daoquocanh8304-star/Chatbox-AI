@@ -152,6 +152,14 @@ CREATE TABLE IF NOT EXISTS shop_settings (
 --    áp hạn mức theo gói (Free 100 tin/tháng, Pro 5000 tin/tháng).
 ALTER TABLE users ADD COLUMN IF NOT EXISTS plan TEXT NOT NULL DEFAULT 'free';
 
+-- 9b. Hồ sơ doanh nghiệp (chủ tài khoản): bổ sung thông tin liên hệ cho users.
+--     Chỉnh sửa tại trang /dashboard/ho-so (mở từ menu avatar, không nằm ở sidebar).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS company TEXT DEFAULT '';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS phone   TEXT DEFAULT '';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS address TEXT DEFAULT '';
+-- Ảnh đại diện: lưu data-URL JPEG 256x256 đã crop phía client (~30-50KB)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar  TEXT DEFAULT '';
+
 CREATE TABLE IF NOT EXISTS ai_usage (
   shop_id    UUID NOT NULL,
   month      TEXT NOT NULL,               -- 'YYYY-MM'

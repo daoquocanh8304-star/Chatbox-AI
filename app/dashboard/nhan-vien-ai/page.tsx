@@ -51,7 +51,8 @@ export default function NhanVienAI() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    // block: "nearest" → chỉ cuộn khung tin nhắn, không kéo cả trang theo
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages]);
 
   const loadConfig = useCallback(async () => {
@@ -198,7 +199,9 @@ export default function NhanVienAI() {
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden">
+    // Neo chiều cao theo viewport (header 64px + thanh cửa hàng + padding ≈ 140px)
+    // → khung chat cố định, tin nhắn dài tự cuộn bên trong thay vì kéo giãn trang
+    <div className="flex h-[calc(100vh-140px)] flex-col overflow-hidden">
       <div className="bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700 px-5 flex items-center h-12 flex-shrink-0">
         <div className="flex items-center gap-1">
           {TOP_TABS.map((tab) => (

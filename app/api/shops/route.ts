@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { verifyToken, getTokenFromHeader, getTokenFromCookie } from "@/BACKEND/services/auth";
-import { getOrCreateShops, createShop } from "@/BACKEND/services/shops";
+import { listShops, createShop } from "@/BACKEND/services/shops";
 
 async function getUserId(request: NextRequest): Promise<string | null> {
   const token =
@@ -15,12 +15,12 @@ async function getUserId(request: NextRequest): Promise<string | null> {
   }
 }
 
-// GET — danh sách cửa hàng (tự tạo cửa hàng mặc định nếu chưa có)
+// GET — danh sách cửa hàng (KHÔNG tự tạo; tài khoản mới sẽ có 0 cửa hàng)
 export async function GET(request: NextRequest) {
   const userId = await getUserId(request);
   if (!userId) return Response.json({ error: "Chưa đăng nhập" }, { status: 401 });
   try {
-    const shops = await getOrCreateShops(userId);
+    const shops = await listShops(userId);
     return Response.json({ shops });
   } catch (e) {
     return Response.json({ error: (e as Error).message }, { status: 500 });
